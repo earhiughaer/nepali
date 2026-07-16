@@ -59,7 +59,7 @@ const lessonLetters = [
   ...alphabet.filter((item) => item.type === "vowel")
 ];
 const phaseIntervals = content.phaseIntervals;
-const appVersion = "v47";
+const appVersion = "v48";
 const baseStoreKey = "nepali-pwa-progress-v13";
 const profileListKey = "nepali-pwa-profiles-v1";
 const activeProfileKey = "nepali-pwa-active-profile-v1";
@@ -469,24 +469,42 @@ function filteredAlphabet() {
 }
 
 function loadProgress() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(storeKey)) || (state.profileId === defaultProfileId ? JSON.parse(localStorage.getItem(baseStoreKey)) : null);
-    if (saved) {
-      state.knownLetters = new Set(saved.knownLetters || []);
-      state.cards = saved.cards || {};
-      state.streak = saved.streak || 0;
-      state.lastLessonDate = saved.lastLessonDate || null;
-      return;
-    }
-    const legacy = JSON.parse(localStorage.getItem(legacyStoreKey));
-    if (legacy) {
-      state.knownLetters = new Set(legacy.knownLetters || []);
-      state.streak = legacy.streak || 0;
-      state.lastLessonDate = null;
-    }
-  } catch {
-    localStorage.removeItem(storeKey);
+  const snapshots = [];
+  const keys = [storeKey];
+  if (state.profileId === defaultProfileId) keys.push(baseStoreKey, legacyStoreKey);
+  // Frühere Versionen hatten wechselnde Schlüssel. Solange das Profil gleich
+  // bleibt, werden sie einmalig über die stabilen Inhalts-IDs zusammengeführt.
+  for (let index = 0; index < localStorage.length; index += 1) {
+    const key = localStorage.key(index);
+    if (!key || !key.startsWith("nepali-pwa-progress-") || !key.endsWith(`:${state.profileId}`)) continue;
+    keys.push(key);
   }
+  [...new Set(keys)].forEach((key) => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(key));
+      if (saved && typeof saved === "object") snapshots.push(saved);
+    } catch {
+      // Ein beschädigter alter Speicher darf die übrigen Profile nicht blockieren.
+    }
+  });
+  snapshots.forEach((saved) => {
+    (saved.knownLetters || []).forEach((id) => state.knownLetters.add(id));
+    Object.entries(saved.cards || {}).forEach(([key, card]) => {
+      if (!card || typeof card !== "object" || state.cards[key]) return;
+      state.cards[key] = {
+        phase: Number(card.phase) || 1,
+        nextDue: card.nextDue || todayKey(),
+        correct: Number(card.correct) || 0,
+        wrong: Number(card.wrong) || 0,
+        lastSeen: card.lastSeen || null
+      };
+    });
+    state.streak = Math.max(state.streak, Number(saved.streak) || 0);
+    if (!state.lastLessonDate || (saved.lastLessonDate && saved.lastLessonDate > state.lastLessonDate)) {
+      state.lastLessonDate = saved.lastLessonDate || state.lastLessonDate;
+    }
+  });
+  if (snapshots.length) saveProgress();
 }
 
 function saveProgress() {
