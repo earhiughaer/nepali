@@ -70,7 +70,41 @@ window.NEPALI_CONTENT = {
     { id: "kaha", nepali: "कहाँ", roman: "kaha", german: "wo", category: "Fragen" },
     { id: "ke", nepali: "के", roman: "ke", german: "was", category: "Fragen" },
     { id: "kasto", nepali: "कस्तो", roman: "kasto", german: "wie / welche Art", category: "Fragen" },
-    { id: "kati", nepali: "कति", roman: "kati", german: "wie viel", category: "Fragen" }
+    { id: "kati", nepali: "कति", roman: "kati", german: "wie viel", category: "Fragen" },
+    { id: "din", nepali: "दिन", roman: "din", german: "Tag", category: "Zeit" },
+    { id: "raat", nepali: "रात", roman: "raat", german: "Nacht", category: "Zeit" },
+    { id: "kaam", nepali: "काम", roman: "kaam", german: "Arbeit", category: "Alltag" },
+    { id: "kitab", nepali: "किताब", roman: "kitaab", german: "Buch", category: "Alltag" },
+    { id: "kalam", nepali: "कलम", roman: "kalam", german: "Stift", category: "Alltag" },
+    { id: "kopi", nepali: "कापी", roman: "kaapi", german: "Heft / Notizbuch", category: "Alltag" },
+    { id: "jhola", nepali: "झोला", roman: "jhola", german: "Tasche", category: "Alltag" },
+    { id: "kursi", nepali: "कुर्सी", roman: "kursi", german: "Stuhl", category: "Alltag" },
+    { id: "tebal", nepali: "टेबल", roman: "tebal", german: "Tisch", category: "Alltag" },
+    { id: "kaksha", nepali: "कक्षा", roman: "kaksha", german: "Klassenraum / Unterricht", category: "Alltag" },
+    { id: "mero", nepali: "मेरो", roman: "mero", german: "mein / meine", category: "Besitz" },
+    { id: "tapai_ko", nepali: "तपाईंको", roman: "tapaiko", german: "Ihr / Ihre", category: "Besitz" },
+    { id: "yaha", nepali: "यहाँ", roman: "yaha", german: "hier", category: "Ort" },
+    { id: "tyaha", nepali: "त्यहाँ", roman: "tyaha", german: "dort", category: "Ort" },
+    { id: "kun", nepali: "कुन", roman: "kun", german: "welcher / welche", category: "Fragen" },
+    { id: "kina", nepali: "किन", roman: "kina", german: "warum", category: "Fragen" },
+    { id: "kahile", nepali: "कहिले", roman: "kahile", german: "wann", category: "Fragen" },
+    { id: "dherai", nepali: "धेरै", roman: "dherai", german: "viel / sehr", category: "Mengen" },
+    { id: "ali", nepali: "अलि", roman: "ali", german: "ein wenig", category: "Mengen" },
+    { id: "momo", nepali: "मोमो", roman: "momo", german: "Momo(s)", category: "Essen" },
+    { id: "thukpa", nepali: "थुक्पा", roman: "thukpa", german: "Thukpa", category: "Essen" },
+    { id: "masu", nepali: "मासु", roman: "masu", german: "Fleisch", category: "Essen" },
+    { id: "anda", nepali: "अण्डा", roman: "anda", german: "Ei", category: "Essen" },
+    { id: "chini", nepali: "चिनी", roman: "chini", german: "Zucker", category: "Essen" },
+    { id: "ramailo", nepali: "रमाइलो", roman: "ramailo", german: "schön / unterhaltsam", category: "Eigenschaften" },
+    { id: "sajilo", nepali: "सजिलो", roman: "sajilo", german: "einfach", category: "Eigenschaften" },
+    { id: "garo", nepali: "गाह्रो", roman: "gahro", german: "schwierig", category: "Eigenschaften" },
+    { id: "janu", nepali: "जानु", roman: "janu", german: "gehen", category: "Verben" },
+    { id: "aaunu", nepali: "आउनु", roman: "aaunu", german: "kommen", category: "Verben" },
+    { id: "khanu", nepali: "खानु", roman: "khanu", german: "essen", category: "Verben" },
+    { id: "piunu", nepali: "पिउनु", roman: "piunu", german: "trinken", category: "Verben" },
+    { id: "bolnu", nepali: "बोल्नु", roman: "bolnu", german: "sprechen", category: "Verben" },
+    { id: "bujhnu", nepali: "बुझ्नु", roman: "bujhnu", german: "verstehen", category: "Verben" },
+    { id: "saknu", nepali: "सक्नु", roman: "saknu", german: "können", category: "Verben" }
   ],
   sentences: [
     { id: "hello", nepali: "नमस्ते।", roman: "namaste.", german: "Hallo.", category: "Begrüßung" },
@@ -93,6 +127,9 @@ window.NEPALI_CONTENT = {
     { id: "room_big", nepali: "कोठा ठूलो छ।", roman: "kotha thulo chha.", german: "Das Zimmer ist groß.", category: "Orte" },
     { id: "house_small", nepali: "घर सानो छ।", roman: "ghar sano chha.", german: "Das Haus ist klein.", category: "Orte" },
     { id: "today_good", nepali: "आज मौसम राम्रो छ।", roman: "aaja mausam ramro chha.", german: "Heute ist das Wetter gut.", category: "Zeit" },
+    { id: "today_food_good", nepali: "आज खाना राम्रो छ।", roman: "aaja khana ramro chha.", german: "Heute ist das Essen gut.", category: "Zeit" },
+    { id: "today_tea_good", nepali: "आज चिया राम्रो छ।", roman: "aaja chiya ramro chha.", german: "Heute ist der Tee gut.", category: "Zeit" },
+    { id: "today_road_good", nepali: "आज बाटो राम्रो छ।", roman: "aaja bato ramro chha.", german: "Heute ist der Weg gut.", category: "Zeit" },
     { id: "tomorrow_go", nepali: "म भोलि जान्छु।", roman: "ma bholi janchhu.", german: "Ich gehe morgen.", category: "Zeit" },
     { id: "now_here", nepali: "म अहिले यहाँ छु।", roman: "ma ahile yaha chhu.", german: "Ich bin jetzt hier.", category: "Zeit" },
     { id: "how_much", nepali: "यो कति पर्छ?", roman: "yo kati parchha?", german: "Wie viel kostet das?", category: "Einkaufen" },
@@ -102,7 +139,38 @@ window.NEPALI_CONTENT = {
     { id: "two_water", nepali: "दुई बोतल पानी दिनुहोस्।", roman: "dui botal pani dinuhos.", german: "Bitte zwei Flaschen Wasser.", category: "Zahlen" },
     { id: "what_is_this", nepali: "यो के हो?", roman: "yo ke ho?", german: "Was ist das?", category: "Fragen" },
     { id: "where_are_you", nepali: "तपाईं कहाँ हुनुहुन्छ?", roman: "tapai kaha hunuhunchha?", german: "Wo sind Sie?", category: "Fragen" },
-    { id: "friend_home", nepali: "मेरो साथी घरमा छ।", roman: "mero sathi gharma chha.", german: "Mein Freund ist zu Hause.", category: "Personen" }
+    { id: "friend_home", nepali: "मेरो साथी घरमा छ।", roman: "mero sathi gharma chha.", german: "Mein Freund ist zu Hause.", category: "Personen" },
+    { id: "this_house", nepali: "यो घर हो।", roman: "yo ghar ho.", german: "Das ist ein Haus.", category: "Orte" },
+    { id: "this_book", nepali: "यो किताब हो।", roman: "yo kitaab ho.", german: "Das ist ein Buch.", category: "Alltag" },
+    { id: "this_pen", nepali: "यो कलम हो।", roman: "yo kalam ho.", german: "Das ist ein Stift.", category: "Alltag" },
+    { id: "this_notebook", nepali: "यो मेरो कापी हो।", roman: "yo mero kaapi ho.", german: "Das ist mein Heft.", category: "Alltag" },
+    { id: "my_bag", nepali: "यो मेरो झोला हो।", roman: "yo mero jhola ho.", german: "Das ist meine Tasche.", category: "Besitz" },
+    { id: "my_room", nepali: "यो मेरो कोठा हो।", roman: "yo mero kotha ho.", german: "Das ist mein Zimmer.", category: "Besitz" },
+    { id: "whose_book", nepali: "यो कस्को किताब हो?", roman: "yo kasko kitaab ho?", german: "Wessen Buch ist das?", category: "Fragen" },
+    { id: "what_place", nepali: "यो कुन ठाउँ हो?", roman: "yo kun thau ho?", german: "Was für ein Ort ist das?", category: "Fragen" },
+    { id: "where_house", nepali: "घर कहाँ छ?", roman: "ghar kaha chha?", german: "Wo ist das Haus?", category: "Fragen" },
+    { id: "where_class", nepali: "कक्षा कहाँ छ?", roman: "kaksha kaha chha?", german: "Wo ist der Klassenraum?", category: "Fragen" },
+    { id: "i_am_home", nepali: "म घरमा छु।", roman: "ma gharma chhu.", german: "Ich bin zu Hause.", category: "Alltag" },
+    { id: "i_drink_water", nepali: "म पानी पिउँछु।", roman: "ma pani piunchhu.", german: "Ich trinke Wasser.", category: "Essen" },
+    { id: "i_eat_food", nepali: "म खाना खान्छु।", roman: "ma khana khanchhu.", german: "Ich esse.", category: "Essen" },
+    { id: "i_like_tea", nepali: "मलाई चिया मन पर्छ।", roman: "malai chiya man parchha.", german: "Ich mag Tee.", category: "Essen" },
+    { id: "i_like_momos", nepali: "मलाई मोमो मन पर्छ।", roman: "malai momo man parchha.", german: "Ich mag Momos.", category: "Essen" },
+    { id: "i_speak_nepali", nepali: "म नेपाली बोल्छु।", roman: "ma nepali bolchhu.", german: "Ich spreche Nepali.", category: "Vorstellen" },
+    { id: "i_understand", nepali: "म बुझ्छु।", roman: "ma bujhchhu.", german: "Ich verstehe.", category: "Verstehen" },
+    { id: "i_dont_understand", nepali: "मैले बुझिनँ।", roman: "maile bujhina.", german: "Ich verstehe nicht.", category: "Verstehen" },
+    { id: "say_again", nepali: "फेरि भन्नुहोस्।", roman: "feri bhannuhos.", german: "Bitte sagen Sie es noch einmal.", category: "Verstehen" },
+    { id: "speak_slowly_short", nepali: "बिस्तारै भन्नुहोस्।", roman: "bistarai bhannuhos.", german: "Bitte sagen Sie es langsam.", category: "Verstehen" },
+    { id: "where_go", nepali: "तपाईं कहाँ जानुहुन्छ?", roman: "tapai kaha jaanuhunchha?", german: "Wohin gehen Sie?", category: "Alltag" },
+    { id: "i_go_market", nepali: "म बजार जान्छु।", roman: "ma bajar janchhu.", german: "Ich gehe zum Markt.", category: "Alltag" },
+    { id: "come_here", nepali: "यहाँ आउनुहोस्।", roman: "yaha aaunuhos.", german: "Kommen Sie hierher.", category: "Alltag" },
+    { id: "sit_here", nepali: "यहाँ बस्नुहोस्।", roman: "yaha basnuhos.", german: "Setzen Sie sich hierher.", category: "Alltag" },
+    { id: "tea_hot", nepali: "चिया तातो छ।", roman: "chiya tato chha.", german: "Der Tee ist heiß.", category: "Essen" },
+    { id: "water_cold", nepali: "पानी चिसो छ।", roman: "pani chiso chha.", german: "Das Wasser ist kalt.", category: "Essen" },
+    { id: "food_good_today", nepali: "आज खाना मिठो छ।", roman: "aaja khana mitho chha.", german: "Heute ist das Essen lecker.", category: "Essen" },
+    { id: "room_small", nepali: "कोठा सानो छ।", roman: "kotha sano chha.", german: "Das Zimmer ist klein.", category: "Orte" },
+    { id: "hotel_expensive", nepali: "होटल महँगो छ।", roman: "hotel mahango chha.", german: "Das Hotel ist teuer.", category: "Reise" },
+    { id: "book_here", nepali: "किताब यहाँ छ।", roman: "kitaab yaha chha.", german: "Das Buch ist hier.", category: "Alltag" },
+    { id: "bag_there", nepali: "झोला त्यहाँ छ।", roman: "jhola tyaha chha.", german: "Die Tasche ist dort.", category: "Alltag" }
   ]
 };
 
@@ -112,28 +180,4 @@ window.NEPALI_CONTENT.words.forEach((item) => {
 
 window.NEPALI_CONTENT.sentences.forEach((item) => {
   item.audio = `audio/sentences/${item.id}.wav`;
-});
-
-["kripaya", "school", "sauchalaya", "das"].forEach((id) => {
-  const item = window.NEPALI_CONTENT.words.find((candidate) => candidate.id === id);
-  if (item) item.audio = null;
-});
-
-[
-  "how_are_you",
-  "i_am_good",
-  "please_slowly",
-  "little_nepali",
-  "want_water",
-  "give_tea",
-  "food_good",
-  "where_toilet",
-  "need_taxi",
-  "today_good",
-  "how_much",
-  "one_tea",
-  "two_water"
-].forEach((id) => {
-  const item = window.NEPALI_CONTENT.sentences.find((candidate) => candidate.id === id);
-  if (item) item.audio = null;
 });

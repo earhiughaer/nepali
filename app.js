@@ -59,7 +59,7 @@ const lessonLetters = [
   ...alphabet.filter((item) => item.type === "vowel")
 ];
 const phaseIntervals = content.phaseIntervals;
-const appVersion = "v45";
+const appVersion = "v47";
 const baseStoreKey = "nepali-pwa-progress-v13";
 const profileListKey = "nepali-pwa-profiles-v1";
 const activeProfileKey = "nepali-pwa-active-profile-v1";
@@ -68,8 +68,8 @@ let storeKey = baseStoreKey;
 const lessonRomanKey = "nepali-pwa-lesson-roman-v3";
 const soundKey = "nepali-pwa-sound-v1";
 const legacyStoreKey = "nepali-pwa-progress-v1";
-const lessonUnitGap = 3;
-const firstPracticeMinGap = 3;
+const lessonUnitGap = 4;
+const firstPracticeMinGap = 4;
 const maxNewLessonUnits = 4;
 const correctSoundVolume = 0.12;
 const letterAudioByChar = {
@@ -1099,11 +1099,18 @@ function pickLessonUnits() {
 
 function pickLessonGroup(kind, items, count) {
   const selected = [];
-  addLessonItems(selected, items.filter((item) => isDue(ensureCard(kind, item)) && !isNew(ensureCard(kind, item)) && ensureCard(kind, item).wrong > 0), count);
-  addLessonItems(selected, items.filter((item) => isDue(ensureCard(kind, item)) && !isNew(ensureCard(kind, item))), count);
-  if (!selected.length) addLessonItems(selected, items.filter((item) => !isNew(ensureCard(kind, item))), Math.min(2, count));
-  addLessonItems(selected, items.filter((item) => isDue(ensureCard(kind, item)) && isNew(ensureCard(kind, item))), count);
-  addLessonItems(selected, items.filter((item) => !isNew(ensureCard(kind, item))), count);
+  const knownItems = items.filter((item) => !isNew(ensureCard(kind, item)));
+  const newItems = items.filter((item) => isNew(ensureCard(kind, item)));
+  // Erst Fehler und fällige Wiederholungen, danach bekannte Inhalte zur
+  // Festigung. Neue Inhalte füllen erst am Ende auf, damit Hör- und
+  // Schreibaufgaben auch außerhalb der aktuellen Einführung bleiben.
+  addLessonItems(selected, knownItems.filter((item) => isDue(ensureCard(kind, item)) && ensureCard(kind, item).wrong > 0), count);
+  addLessonItems(selected, knownItems.filter((item) => isDue(ensureCard(kind, item))), count);
+  const knownTarget = newItems.length ? Math.max(0, count - 1) : count;
+  addLessonItems(selected, knownItems, knownTarget);
+  addLessonItems(selected, newItems.filter((item) => isDue(ensureCard(kind, item))), count);
+  addLessonItems(selected, newItems, count);
+  addLessonItems(selected, knownItems, count);
   addLessonItems(selected, items, count);
   return shuffle(selected.slice(0, count).map((item) => ({ kind, item, isNew: isNew(ensureCard(kind, item)) })));
 }
@@ -1645,7 +1652,7 @@ function renderWordRecognizeStep(step) {
 }
 
 function renderSentenceMeaningStep(step) {
-  const options = optionSet(sentences, step.item, "german", 4);
+  const options = optionSet(sentenceOptionPool(step.item), step.item, "german", 4);
   els.lessonStage.innerHTML = `
     ${lessonHeadingMarkup(step)}
     <div class="lesson-prompt-card tall">
@@ -1664,7 +1671,7 @@ function renderSentenceMeaningStep(step) {
 }
 
 function renderListenStep(step) {
-  const items = step.kind === "word" ? wordOptionPool(step.item) : sentences;
+  const items = step.kind === "word" ? wordOptionPool(step.item) : sentenceOptionPool(step.item);
   const options = optionSet(items, step.item, "roman", 4);
   els.lessonStage.innerHTML = `
     ${lessonAudioControlMarkup(step)}
@@ -2016,8 +2023,8 @@ function lessonRunStars(summary) {
   const total = summary.passed + summary.failed;
   if (!total || summary.passed === 0) return 0;
   const ratio = summary.passed / total;
-  if (ratio === 1) return 3;
-  if (ratio >= 0.6) return 2;
+  if (ratio >= 0.8) return 3;
+  if (ratio >= 0.5) return 2;
   return 1;
 }
 
@@ -2120,13 +2127,37 @@ function markLessonAnswers(correct) {
 }
 
 function optionSet(items, correctItem, field, count) {
-  const distractors = shuffle(items.filter((item) => item.id !== correctItem.id && item[field] !== correctItem[field])).slice(0, count - 1);
+  const candidates = items
+    .filter((item) => item.id !== correctItem.id && item[field] !== correctItem[field])
+    .map((item) => ({ item, score: optionSimilarityScore(item, correctItem, field) }))
+    .sort((left, right) => right.score - left.score || Math.random() - 0.5)
+    .map(({ item }) => item);
+  const distractors = candidates.slice(0, count - 1);
   return shuffle([correctItem, ...distractors]);
+}
+
+function optionSimilarityScore(candidate, correctItem, field) {
+  const candidateText = String(candidate[field] || "").toLowerCase();
+  const correctText = String(correctItem[field] || "").toLowerCase();
+  const candidateTokens = candidateText.replace(/[.,!?]/g, "").split(/\s+/).filter(Boolean);
+  const correctTokens = correctText.replace(/[.,!?]/g, "").split(/\s+/).filter(Boolean);
+  const sharedTokens = candidateTokens.filter((token) => correctTokens.includes(token)).length;
+  let score = candidate.category === correctItem.category ? 80 : 0;
+  score += candidateTokens.length === correctTokens.length ? 25 : 0;
+  score += candidateTokens[0] === correctTokens[0] ? 18 : 0;
+  score += candidateTokens.at(-1) === correctTokens.at(-1) ? 18 : 0;
+  score += sharedTokens * 12;
+  return score;
 }
 
 function wordOptionPool(correctItem) {
   if (correctItem.category !== "Zahlen") return words;
   return words.filter((item) => item.category === "Zahlen");
+}
+
+function sentenceOptionPool(correctItem) {
+  const isQuestion = correctItem.nepali.trim().endsWith("?");
+  return sentences.filter((item) => item.nepali.trim().endsWith("?") === isQuestion);
 }
 
 function shuffle(items) {
@@ -2303,8 +2334,11 @@ function speak(text) {
   const utterance = new SpeechSynthesisUtterance(text);
   const voices = window.speechSynthesis.getVoices();
   utterance.lang = "ne-NP";
-  const voice = voices.find((item) => item.lang.toLowerCase().startsWith("ne"));
-  if (!voice) return;
+  const voice = voices.find((item) => item.lang.toLowerCase().startsWith("ne")) || voices[0];
+  if (!voice) {
+    window.speechSynthesis.speak(utterance);
+    return;
+  }
   utterance.voice = voice;
   utterance.lang = voice.lang;
   utterance.rate = 0.82;
