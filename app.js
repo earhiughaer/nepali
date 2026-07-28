@@ -59,7 +59,7 @@ const lessonLetters = [
   ...alphabet.filter((item) => item.type === "vowel")
 ];
 const phaseIntervals = content.phaseIntervals;
-const appVersion = "v48";
+const appVersion = "v50";
 const baseStoreKey = "nepali-pwa-progress-v13";
 const profileListKey = "nepali-pwa-profiles-v1";
 const activeProfileKey = "nepali-pwa-active-profile-v1";
@@ -2243,14 +2243,34 @@ async function playItem(item, visible = false) {
       player.currentTime = 0;
       if (visible) player.classList.remove("hidden");
       state.activeAudio = player;
+      const usable = await new Promise((resolve) => {
+        let settled = false;
+        const finish = (value) => {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(timeout);
+          player.removeEventListener("loadedmetadata", onMetadata);
+          player.removeEventListener("error", onError);
+          resolve(value);
+        };
+        const onMetadata = () => finish(Number.isFinite(player.duration) && player.duration > 0);
+        const onError = () => finish(false);
+        const timeout = window.setTimeout(() => finish(false), 1600);
+        player.addEventListener("loadedmetadata", onMetadata, { once: true });
+        player.addEventListener("error", onError, { once: true });
+        player.load();
+      });
+      if (!usable) throw new Error("Audio-Datei ist leer oder nicht vorhanden");
       await player.play();
       return;
     } catch {
-      speak(item.nepali);
+      stopActiveAudio();
+      // Never replace a missing Nepali recording with an arbitrary device voice.
+      // A Hindi or default system voice would teach the wrong pronunciation.
       return;
     }
   }
-  speak(item.nepali || item.char);
+  // Missing audio is intentionally silent until a verified Nepali recording exists.
 }
 
 async function playCorrectSound() {
@@ -2351,12 +2371,8 @@ function speak(text) {
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
   const voices = window.speechSynthesis.getVoices();
-  utterance.lang = "ne-NP";
-  const voice = voices.find((item) => item.lang.toLowerCase().startsWith("ne")) || voices[0];
-  if (!voice) {
-    window.speechSynthesis.speak(utterance);
-    return;
-  }
+  const voice = voices.find((item) => item.lang.toLowerCase().startsWith("ne"));
+  if (!voice) return;
   utterance.voice = voice;
   utterance.lang = voice.lang;
   utterance.rate = 0.82;

@@ -80,4 +80,4 @@ Die Aussprachedateien liegen unter:
 - `audio/words/*.wav`
 - `audio/sentences/*.wav`
 
-Sie wurden lokal mit macOS `say` und der Devanagari-faehigen Stimme `Lekha` erzeugt. Das ist keine professionelle native Nepali-Aufnahme, aber fuer eine private Lern-App deutlich stabiler als die reine Browser-Sprachausgabe. Wenn spaeter echte Aufnahmen oder bessere TTS-Dateien vorliegen, koennen sie mit denselben Dateinamen ersetzt werden.
+Die WAV-Dateien muessen verifizierte Nepali-Aufnahmen enthalten. Die App verwendet bei fehlenden oder unbrauchbaren Dateien absichtlich keine allgemeine Browser- oder Hindi-Stimme. Fuer die lokale Erzeugung mit einer echten Nepali-Stimme gibt es das Hilfsskript `tools/generate_nepali_audio.py`; es nutzt `ne-NP-HemkalaNeural` und legt die Dateien mit den bestehenden stabilen IDs ab.
