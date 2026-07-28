@@ -174,10 +174,12 @@ window.NEPALI_CONTENT = {
   ]
 };
 
+const audioVersion = "v52";
+
 window.NEPALI_CONTENT.words.forEach((item) => {
-  item.audio = `audio/words/${item.id}.wav`;
+  item.audio = `audio/words/${item.id}.wav?${audioVersion}`;
 });
 
 window.NEPALI_CONTENT.sentences.forEach((item) => {
-  item.audio = `audio/sentences/${item.id}.wav`;
+  item.audio = `audio/sentences/${item.id}.wav?${audioVersion}`;
 });

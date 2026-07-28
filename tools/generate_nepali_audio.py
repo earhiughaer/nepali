@@ -8,6 +8,8 @@ The generated MP3 files are converted to the WAV format already used by the app.
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import json
 import re
 import subprocess
 import tempfile
@@ -33,6 +35,7 @@ async def generate() -> None:
 
     with tempfile.TemporaryDirectory(prefix="nepali-audio-") as tmp:
         tmp_path = Path(tmp)
+        manifest = []
         for kind in ("words", "sentences"):
             target = ROOT / "audio" / kind
             for item_id, text in items_from_content(kind):
@@ -45,7 +48,18 @@ async def generate() -> None:
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.PIPE,
                 )
+                manifest.append({
+                    "kind": kind,
+                    "id": item_id,
+                    "nepali": text,
+                    "voice": VOICE,
+                    "sha256": hashlib.sha256(wav.read_bytes()).hexdigest(),
+                })
                 print(f"{kind}/{item_id}")
+        (ROOT / "audio" / "audio-manifest.json").write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
 
 
 if __name__ == "__main__":
