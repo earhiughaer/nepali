@@ -3,7 +3,7 @@ window.NEPALI_CONTENT = {
   words: [
     { id: "namaste", nepali: "नमस्ते", roman: "namaste", german: "Hallo", category: "Begrüßung" },
     { id: "dhanyabad", nepali: "धन्यवाद", roman: "dhanyabad", german: "Danke", category: "Begrüßung" },
-    { id: "kripaya", nepali: "प्लीज", roman: "plij", german: "bitte", category: "Begrüßung" },
+    { id: "kripaya", nepali: "कृपया", roman: "kripaya", german: "bitte", category: "Begrüßung" },
     { id: "maaf", nepali: "माफ गर्नुहोस्", roman: "maaf garnuhos", german: "Entschuldigung", category: "Begrüßung" },
     { id: "ho", nepali: "हो", roman: "ho", german: "ja / ist", category: "Basis" },
     { id: "hoina", nepali: "होइन", roman: "hoina", german: "nein / ist nicht", category: "Basis" },
