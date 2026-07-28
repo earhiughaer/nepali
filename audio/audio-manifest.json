@@ -1,0 +1,1178 @@
+[
+  {
+    "kind": "words",
+    "id": "namaste",
+    "nepali": "नमस्ते",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "a61a3dfc9e0c0c3871d6f6949bd5ea1b20bef9fece472084774b31904148828c"
+  },
+  {
+    "kind": "words",
+    "id": "dhanyabad",
+    "nepali": "धन्यवाद",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "c8f60f7a6f59c6c9d8788c10a68487272fa3656c17bed66f460261d38fead5d1"
+  },
+  {
+    "kind": "words",
+    "id": "kripaya",
+    "nepali": "कृपया",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "8c066ad9af0252d42f16c462bd1ca512de2f58f0d737d3248e6802daa46646ad"
+  },
+  {
+    "kind": "words",
+    "id": "maaf",
+    "nepali": "माफ गर्नुहोस्",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "6a982b0641743a8c43fab19a321359b1f29abdf272a657c847a2d3e537c57ed6"
+  },
+  {
+    "kind": "words",
+    "id": "ho",
+    "nepali": "हो",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "1fa296c446561686c548db96d9fcb410ebad2a45924d6f5ab888ff012e4185ca"
+  },
+  {
+    "kind": "words",
+    "id": "hoina",
+    "nepali": "होइन",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "d9d8896a4341c447698bd6ecf782a40dcd9eac549fbe81926dc5ab6500d8ea29"
+  },
+  {
+    "kind": "words",
+    "id": "thik",
+    "nepali": "ठीक",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "fed1bc3ace5e5482b64560378c578fa17e736f8ad0f0e41cfa45dbf9ffa74beb"
+  },
+  {
+    "kind": "words",
+    "id": "ramro",
+    "nepali": "राम्रो",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "fe23317caf57c9811fcf554647bc71cc6e6ec48ee8b5721d6b561c6550d91562"
+  },
+  {
+    "kind": "words",
+    "id": "naramro",
+    "nepali": "नराम्रो",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "a1b4958e816b135a369c70f90236c8226b78ecebef4d031d5b1ba967c13186d6"
+  },
+  {
+    "kind": "words",
+    "id": "ma",
+    "nepali": "म",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "976b3052ea5e4f54d2a0c3a1371115a04a83d10bfe3c2ea4d9fbf52c21079459"
+  },
+  {
+    "kind": "words",
+    "id": "tapai",
+    "nepali": "तपाईं",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "f25579b33c0bfc2fcfac15b12fbe388125e6945a0f152de6ce8ce86bba7a6acb"
+  },
+  {
+    "kind": "words",
+    "id": "u",
+    "nepali": "ऊ",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "494661f1c91c19a037461a27503fd6d50c4f6dd0ccbc20c6eb9aba013837f696"
+  },
+  {
+    "kind": "words",
+    "id": "hami",
+    "nepali": "हामी",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "c9768523876be6c26417b0dfe6a4898b9d248e78810ea110eed745d3356959e4"
+  },
+  {
+    "kind": "words",
+    "id": "sathi",
+    "nepali": "साथी",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "f98040f632c5598d4f2cf0b59329c01a2adb17b16840f973932896b3a290f88a"
+  },
+  {
+    "kind": "words",
+    "id": "parivar",
+    "nepali": "परिवार",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "8c4aeddcd6a023a3817191b81665cb3872d4eea82292c6bf61710091a02fc383"
+  },
+  {
+    "kind": "words",
+    "id": "aama",
+    "nepali": "आमा",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "5c1c9137de0453e9102aba343f12b54855149389fbb6ddd04a5184537618c7ea"
+  },
+  {
+    "kind": "words",
+    "id": "buba",
+    "nepali": "बुबा",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "93f9fce91f843b5d4d6669b851a2301b4f69faabfa77b5368870d7653ffc8c8a"
+  },
+  {
+    "kind": "words",
+    "id": "bachcha",
+    "nepali": "बच्चा",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "02b904486d5f26f9b2f2ce3128cd6338684c29973acf21d46ee71c2ac9583fd4"
+  },
+  {
+    "kind": "words",
+    "id": "naam",
+    "nepali": "नाम",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "f864450e43e896cd50311347c104f467df9a1bfbbd0ff03d92e2b90f05746007"
+  },
+  {
+    "kind": "words",
+    "id": "bhasa",
+    "nepali": "भाषा",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "fdd9939fa55a591e71e28837d638f4ee0bab4f34023444bec95a3b3adeddfbce"
+  },
+  {
+    "kind": "words",
+    "id": "nepali",
+    "nepali": "नेपाली",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "bdbc966004859373439dc9d4af8246fd2fc4e93ca0ae193d821ad377f34d8d79"
+  },
+  {
+    "kind": "words",
+    "id": "siknu",
+    "nepali": "सिक्नु",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "568e637ea03661394ff0c778dde2c350655cb65f99bc5e2d653fde226126ffca"
+  },
+  {
+    "kind": "words",
+    "id": "pani",
+    "nepali": "पानी",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "3a3c3af806b07ed69932e2caf19c3e3431f253871ff4f272d9ebd5c86697e7a9"
+  },
+  {
+    "kind": "words",
+    "id": "khana",
+    "nepali": "खाना",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "ad2e5acd3137206b0db117bb66c75b58522d6ee7bf20cebb52ac6d839813e5cb"
+  },
+  {
+    "kind": "words",
+    "id": "bhat",
+    "nepali": "भात",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "20e23228fbff8ff82626da74fd2506c3d606838f2d24744966774d461a17fb3a"
+  },
+  {
+    "kind": "words",
+    "id": "chiya",
+    "nepali": "चिया",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "69271e0b1123251a9ae0cd347afbd0d294f408f7efba72fd893ae7433a222c0a"
+  },
+  {
+    "kind": "words",
+    "id": "dudh",
+    "nepali": "दूध",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "127d7442a0a1e4f52c60bcae5b405b73de8c313c2ab69887d6b596ebc6a0aaf5"
+  },
+  {
+    "kind": "words",
+    "id": "roti",
+    "nepali": "रोटी",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "88ded8bcc025719f201c55040890a2d919b4e41edeee33393e4e933758064335"
+  },
+  {
+    "kind": "words",
+    "id": "falful",
+    "nepali": "फलफूल",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "fde99bd7f238bcc5a528ef9f1ce786e1603adb1ee3a7b0a657fa1bd0fd14dbcb"
+  },
+  {
+    "kind": "words",
+    "id": "syau",
+    "nepali": "स्याउ",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "9d59f2010e10aff1b63dd3211869bebfdbda68a0ae40a0227688b3f5e6e74bb2"
+  },
+  {
+    "kind": "words",
+    "id": "tarkari",
+    "nepali": "तरकारी",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "c4e30185e7c5286a375d3ea0c23837ece5e40bda454afac69380b91e19b20acd"
+  },
+  {
+    "kind": "words",
+    "id": "dal",
+    "nepali": "दाल",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "d91d476b01d42541d493222bc0358218cd743faa0ccbd42cca2766ac5cd8993d"
+  },
+  {
+    "kind": "words",
+    "id": "nun",
+    "nepali": "नुन",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "435f7d01cad223534a486b830556b0eee034597a14dbf710fc2ad11d362fd540"
+  },
+  {
+    "kind": "words",
+    "id": "ghar",
+    "nepali": "घर",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "d245feab478a87ecd0aa3a899b0e4f2baa4523286ecff6cff78e5d5524a7c2f5"
+  },
+  {
+    "kind": "words",
+    "id": "kotha",
+    "nepali": "कोठा",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "55929b9335156b5110792212cec11900382e4132d08c7b49c00a21a053a77ea4"
+  },
+  {
+    "kind": "words",
+    "id": "school",
+    "nepali": "स्कुल",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "0af749af25f8452144417c47052e5bc51801f97f87dcbbd7fe8121de4dcda9ba"
+  },
+  {
+    "kind": "words",
+    "id": "bajar",
+    "nepali": "बजार",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "e2007509b9f04e3d8ad93ee072cd3f6d4dc245bc890d22c2305a483bb49d8d2d"
+  },
+  {
+    "kind": "words",
+    "id": "pasal",
+    "nepali": "पसल",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "3429ce6e0effceb02f92791efd47aea64e87e8701a674ebe50495d0a4f1ae400"
+  },
+  {
+    "kind": "words",
+    "id": "bato",
+    "nepali": "बाटो",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "c6527b93261181d58b785175dd49aaaa3f16bf9b31851e5d00f73f52fc3b3214"
+  },
+  {
+    "kind": "words",
+    "id": "bus",
+    "nepali": "बस",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "d47ec21ad41258e2c7eea201e6fed66bf32d04b60f472e6805d501366553b08b"
+  },
+  {
+    "kind": "words",
+    "id": "taxi",
+    "nepali": "ट्याक्सी",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "35487863ac72e82db4f3a600a4102b7c9b7fd9c11b39c779d55e3e551f60f503"
+  },
+  {
+    "kind": "words",
+    "id": "hotel",
+    "nepali": "होटल",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "115009114d4ecec406f2cea5f0d8d6cd2580db63e37812cc32b030ca5af53458"
+  },
+  {
+    "kind": "words",
+    "id": "sauchalaya",
+    "nepali": "ट्वाइलेट",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "e138f51c88148735b1c86d0d90ce41ac3faf1ef2b3c6245ac65677408d542583"
+  },
+  {
+    "kind": "words",
+    "id": "aaja",
+    "nepali": "आज",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "e8a20c9211a8f5a14c6071f27bcd7188dfb6904b4b87cd81f92877a498a361cd"
+  },
+  {
+    "kind": "words",
+    "id": "bholi",
+    "nepali": "भोलि",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "5ee5cc0b18c694319968231c64a48e8cdfe1ffc6feeb1a75638a95af9cb210ae"
+  },
+  {
+    "kind": "words",
+    "id": "hijo",
+    "nepali": "हिजो",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "4d4f4c3ae37a073efcb15ba717875fa309119e39349e9d9b82f1d804d99d1c5a"
+  },
+  {
+    "kind": "words",
+    "id": "bihana",
+    "nepali": "बिहान",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "6df07c44b838fd2e75e6c0fa1e8f3a3c23e115157d256cb4f7b4a5d885ee4369"
+  },
+  {
+    "kind": "words",
+    "id": "beluka",
+    "nepali": "बेलुका",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "c81b1a914008e19e7a06e1bc694cdaee43b033e7a7a93775782d54f1e5a04144"
+  },
+  {
+    "kind": "words",
+    "id": "ahile",
+    "nepali": "अहिले",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "35c52b41f10b9054547e3b05e5894ad81eacee35a5febb5f84ed0469ceae65d7"
+  },
+  {
+    "kind": "words",
+    "id": "pachi",
+    "nepali": "पछि",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "c014001fa67b018199c1a9273fb33176f0aaafe0d059d23cd6bf26de6029b2cc"
+  },
+  {
+    "kind": "words",
+    "id": "ek",
+    "nepali": "एक",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "71dea3e24d61d199304e18dfc00dba7e0812fd44b9650fc846870fa64ffdc008"
+  },
+  {
+    "kind": "words",
+    "id": "dui",
+    "nepali": "दुई",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "c07db4e8903149a609e6f7d08ab8fb77eb8930201eb6075d3f9b40aaa79d91ef"
+  },
+  {
+    "kind": "words",
+    "id": "tin",
+    "nepali": "तीन",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "e9710581e48af79d154cdfcebc8b8f5109fd1a7a5c8dd9b184545da88e146b93"
+  },
+  {
+    "kind": "words",
+    "id": "char",
+    "nepali": "चार",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "8153bb1f27fdcb977158fde684f2bc9dd4b48cd6a496523a3177c02fc1d7af57"
+  },
+  {
+    "kind": "words",
+    "id": "panch",
+    "nepali": "पाँच",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "90564ad009983d9d68e3ac5cab2c6fa5b2d27ab5b6480b38cb2d761a946cb8a7"
+  },
+  {
+    "kind": "words",
+    "id": "chha_number",
+    "nepali": "छ",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "1d7bfb0092c064a6ceee9310ed4a8c961361839bbb4f4556a607267179729dbf"
+  },
+  {
+    "kind": "words",
+    "id": "sat",
+    "nepali": "सात",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "815f588a5fdcac9fe864b71de2bce9362fa3ed0ea49a5982c1f8edc2e14049ca"
+  },
+  {
+    "kind": "words",
+    "id": "aath",
+    "nepali": "आठ",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "4c0a468c634ec74574a8424c8e163785a0944b41fe48b046512e88e0034e060a"
+  },
+  {
+    "kind": "words",
+    "id": "nau",
+    "nepali": "नौ",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "8b5e179ae29310a5ee6a6ea713d82bba7daf76e5fe0c8c2d187bfa984cadcdb6"
+  },
+  {
+    "kind": "words",
+    "id": "das",
+    "nepali": "दस",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "27893b5d6810b878d9fcd4f0de67995efd9fdd3bd947ff002b4f03ef95909713"
+  },
+  {
+    "kind": "words",
+    "id": "thulo",
+    "nepali": "ठूलो",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "57657d47c16c3bf9c78caa027dcdcafa4d40fa84303c4b031f77f0725268f6d2"
+  },
+  {
+    "kind": "words",
+    "id": "sano",
+    "nepali": "सानो",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "26cf9408177b922acda042bbb51ce06549cb96f6adcf3ad203e0ee0bbff352ad"
+  },
+  {
+    "kind": "words",
+    "id": "tato",
+    "nepali": "तातो",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "bb1c259c1ef79c26aa84503f87ebc2811623078e6b98877c0d51863e98d3f789"
+  },
+  {
+    "kind": "words",
+    "id": "chiso",
+    "nepali": "चिसो",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "d976d1b00a15b86abaa798447a401fc3907c1140c970210a1eb41e8e0b9f525b"
+  },
+  {
+    "kind": "words",
+    "id": "mahango",
+    "nepali": "महँगो",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "275872b9720fb6e91e7c1605a33070cabf792f541da741581b5608f07822e7a0"
+  },
+  {
+    "kind": "words",
+    "id": "sasto",
+    "nepali": "सस्तो",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "71cfd0daf8610f186bd0afac9d6f411d43bac7ad0ae14e3ac4619e943de53529"
+  },
+  {
+    "kind": "words",
+    "id": "kaha",
+    "nepali": "कहाँ",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "f93d81922ee144ec27f88b9c6f6cf7999d05986a2797425c3bc2c1a5392d4353"
+  },
+  {
+    "kind": "words",
+    "id": "ke",
+    "nepali": "के",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "b36dc9ed0553294bf8b9ea61edd1351bcc20e5db26316270890bab7d82afdabc"
+  },
+  {
+    "kind": "words",
+    "id": "kasto",
+    "nepali": "कस्तो",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "1ba4fb3928db210b72f21582b4c894abddea2864cd81c840b635a650c94d6c5c"
+  },
+  {
+    "kind": "words",
+    "id": "kati",
+    "nepali": "कति",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "73623ce750e5eeab9140772cd90e7bc61071f37266e6b78fedf0866f8699b711"
+  },
+  {
+    "kind": "words",
+    "id": "din",
+    "nepali": "दिन",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "ae707be2c98466999e2ed895156b83c8a5cc8aeb622b76ae6263f4d284a1e21d"
+  },
+  {
+    "kind": "words",
+    "id": "raat",
+    "nepali": "रात",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "7fe6d36c34ab0d89d7f3bde39265d0a0746c00d0227971f4b6f2aec45030497f"
+  },
+  {
+    "kind": "words",
+    "id": "kaam",
+    "nepali": "काम",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "736195de59894ecc07cc08d0809b6e43eae922ae1f36e59112a9c8333d5aa673"
+  },
+  {
+    "kind": "words",
+    "id": "kitab",
+    "nepali": "किताब",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "d5b1094e40069d7a708e64bed544d16ffe18df0113d333ebf33952fbcf3527c4"
+  },
+  {
+    "kind": "words",
+    "id": "kalam",
+    "nepali": "कलम",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "67639941646994f178f8ecfa5b5a214c87dcd8df89a2f635ee49ca8f66b4e739"
+  },
+  {
+    "kind": "words",
+    "id": "kopi",
+    "nepali": "कापी",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "36f655a71f8c27cc1c66efe4c5ce11a3c497c1355f18ab02521f5ba069df924e"
+  },
+  {
+    "kind": "words",
+    "id": "jhola",
+    "nepali": "झोला",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "ad5b7175fd758a45fbba490d40747268150f8bb424295ab3c13253633285e86e"
+  },
+  {
+    "kind": "words",
+    "id": "kursi",
+    "nepali": "कुर्सी",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "efaeae115b20bfb220e87dbf6be3c2122595d36e4ed9b483ea64b295040bea1f"
+  },
+  {
+    "kind": "words",
+    "id": "tebal",
+    "nepali": "टेबल",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "a10b6fc91b46cc7d9f9eb0aba3bda32078f128d2f69fb80d2fd1162ca79b424c"
+  },
+  {
+    "kind": "words",
+    "id": "kaksha",
+    "nepali": "कक्षा",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "6c1e4be992b63e044b42038ff2c38b43fad3564e874cda03dbe76f1e96fbdec2"
+  },
+  {
+    "kind": "words",
+    "id": "mero",
+    "nepali": "मेरो",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "edf6ffc39c75cb131eb3d4605efa3f04499a32a8d52f127456aa0248c0ad1fe0"
+  },
+  {
+    "kind": "words",
+    "id": "tapai_ko",
+    "nepali": "तपाईंको",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "7bc54fa7e5490bc3709d45a63d302f1cb2013f066ed0f10d7e24e2ac21b3bedf"
+  },
+  {
+    "kind": "words",
+    "id": "yaha",
+    "nepali": "यहाँ",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "1e6af2070f5b0f5acf114ed8b7cf299138c1f1cad20570950286f90e6f5c6e31"
+  },
+  {
+    "kind": "words",
+    "id": "tyaha",
+    "nepali": "त्यहाँ",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "dacc609da18fd6dfe1605eb1a396114d23b476a58c925b1e1a26b4347fca76ba"
+  },
+  {
+    "kind": "words",
+    "id": "kun",
+    "nepali": "कुन",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "6869b366ef273d8c84faf920464c4c235830b4a500e3ff89915a3330982b3c4d"
+  },
+  {
+    "kind": "words",
+    "id": "kina",
+    "nepali": "किन",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "d437a0d250a9901423144564acab1481e16a306a75ef981cfa611e7a8b5b04f8"
+  },
+  {
+    "kind": "words",
+    "id": "kahile",
+    "nepali": "कहिले",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "de00ddf804f3084a944e8e9878ddec38bb50774a987269e4dd72aa58927eb9f1"
+  },
+  {
+    "kind": "words",
+    "id": "dherai",
+    "nepali": "धेरै",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "baeed873a56072cfffafa8043824f7bf5a642db6fab6c2ea5c5c29fb2b1323e0"
+  },
+  {
+    "kind": "words",
+    "id": "ali",
+    "nepali": "अलि",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "6547da7eb4d90b5ce9c352fdec4e968d11b7cbc4c82ab17a067bfcac71fddde4"
+  },
+  {
+    "kind": "words",
+    "id": "momo",
+    "nepali": "मोमो",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "d2c0d9836e562a02b54da6c875c518ea1e851cbfaaa8e102c31cc302ef0c287f"
+  },
+  {
+    "kind": "words",
+    "id": "thukpa",
+    "nepali": "थुक्पा",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "7184754eb1b04d30be687042cce412adddfe6bb77b8829eb4ca1a21e6c96ff13"
+  },
+  {
+    "kind": "words",
+    "id": "masu",
+    "nepali": "मासु",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "f89b4d25a92e3d2ef431df5b1342c55f45b6352ca2bf03db3a8e87a288a54841"
+  },
+  {
+    "kind": "words",
+    "id": "anda",
+    "nepali": "अण्डा",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "1915b14ae239c63d1edd19fef148b0076bbde170d89a3d48d24cd2e113165b63"
+  },
+  {
+    "kind": "words",
+    "id": "chini",
+    "nepali": "चिनी",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "335134997705b741e762203d13c458b408d82bf38073e6f19e346c18af6d3b2a"
+  },
+  {
+    "kind": "words",
+    "id": "ramailo",
+    "nepali": "रमाइलो",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "0fcc4e26f0d0a8900e0751c366d9df4af363a636e996cc67a179c3b90f912476"
+  },
+  {
+    "kind": "words",
+    "id": "sajilo",
+    "nepali": "सजिलो",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "8bae08385c455f01ce37e38c7e1566059a44a0b9966dd98d653bd26c74f001bf"
+  },
+  {
+    "kind": "words",
+    "id": "garo",
+    "nepali": "गाह्रो",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "d959337b61569ea62d192d75fc49c2dfb865e14d72e9e55f107b5a3a4eae7e08"
+  },
+  {
+    "kind": "words",
+    "id": "janu",
+    "nepali": "जानु",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "8fad6bd5eb9e5f837cbce40f36e882b3f807cda9cd5b004b559e5928fb9798e6"
+  },
+  {
+    "kind": "words",
+    "id": "aaunu",
+    "nepali": "आउनु",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "c68ae38270bc86c2da6261f5b99ed832c2f0fc08c9fc249f2574fb49db7420b3"
+  },
+  {
+    "kind": "words",
+    "id": "khanu",
+    "nepali": "खानु",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "6c5c26a2c52e0f226901a9b58f3486190852ba3e6c187a681b0628491139263b"
+  },
+  {
+    "kind": "words",
+    "id": "piunu",
+    "nepali": "पिउनु",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "ae875e7dd7eb40d0d6284bc51002a2bfc019b85eb8d159502b27ee72402e5f10"
+  },
+  {
+    "kind": "words",
+    "id": "bolnu",
+    "nepali": "बोल्नु",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "e34e4f72962779ba91d16ef5d28183941b294a780398d458bcbc5080bb46b351"
+  },
+  {
+    "kind": "words",
+    "id": "bujhnu",
+    "nepali": "बुझ्नु",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "85558cb420e3d42bf5f6403fa53035e339b28a07ab3ce4f259448318bf7f3707"
+  },
+  {
+    "kind": "words",
+    "id": "saknu",
+    "nepali": "सक्नु",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "1c23181ed9aa17a417ba0d6f67f9b75cc81e830f9b444b9c976f7de6b86973f7"
+  },
+  {
+    "kind": "sentences",
+    "id": "hello",
+    "nepali": "नमस्ते।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "b6f879da73ceb4a5ff9f70675d92f6b93d9b7c263ed3e2f4d1fc4871d1e7a7b2"
+  },
+  {
+    "kind": "sentences",
+    "id": "how_are_you",
+    "nepali": "तपाईं सन्चै हुनुहुन्छ?",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "b6f49c1fbbe6390bcd965be31e9b8f031f2391eb66593746b81bfbbf15ee0e5e"
+  },
+  {
+    "kind": "sentences",
+    "id": "i_am_good",
+    "nepali": "म सन्चै छु।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "8727702c34be32c45fdd78dd588464e49bcea7c3082acb2cfaeabe4f712aace3"
+  },
+  {
+    "kind": "sentences",
+    "id": "thank_you",
+    "nepali": "धन्यवाद।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "16f039b39b06742be306587ec9b371802bc6dd1e42aa3d4f75cc84627e935261"
+  },
+  {
+    "kind": "sentences",
+    "id": "please_slowly",
+    "nepali": "अलि बिस्तारै बोल्नुस्।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "31ed9a45f29f54891658b922338c38dc9109f4fd61efbedc2b3caca2cd025d2e"
+  },
+  {
+    "kind": "sentences",
+    "id": "my_name",
+    "nepali": "मेरो नाम मार्टिन हो।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "f05cdd01901686aa902e36c7a535ec2651b4c3e0e4e693fd343b670775da196d"
+  },
+  {
+    "kind": "sentences",
+    "id": "i_learn_nepali",
+    "nepali": "म नेपाली सिक्दैछु।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "0dd258b629145557cd44176bd9f71fa41c5d2f618c64845abdcb58d7e9975d92"
+  },
+  {
+    "kind": "sentences",
+    "id": "little_nepali",
+    "nepali": "मलाई अलिअलि नेपाली आउँछ।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "c8e342ae201882f2d4477663de36bebdd2b29b58415a32e197474fd6b67b7036"
+  },
+  {
+    "kind": "sentences",
+    "id": "this_is_water",
+    "nepali": "यो पानी हो।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "cd96cd454bbb231cff0f24de0f918228b739c218499fe0f2a1b6b66b7369061a"
+  },
+  {
+    "kind": "sentences",
+    "id": "want_water",
+    "nepali": "मलाई पानी चाहियो।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "99979d5b5fca05b80a66382f3995bb5be1cb6ed1bc54f465e8a2a4c8e474b3f7"
+  },
+  {
+    "kind": "sentences",
+    "id": "give_tea",
+    "nepali": "मलाई चिया चाहियो।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "fa740df4a78cda4167f393ebd2336eef2070dc918cdd8d0ccbc612a046dcf674"
+  },
+  {
+    "kind": "sentences",
+    "id": "food_good",
+    "nepali": "खाना मिठो छ।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "a76f0299b53c9895f8b6001dafcfd1691c68d71a1d7bdc04e2874f8fa3ba2f11"
+  },
+  {
+    "kind": "sentences",
+    "id": "i_eat_rice",
+    "nepali": "म भात खान्छु।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "3d87c1460868ed0a6340838291f86271123c8e0c6b88d83ccfacd623ba642211"
+  },
+  {
+    "kind": "sentences",
+    "id": "where_toilet",
+    "nepali": "ट्वाइलेट कहाँ छ?",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "66f7afba7a1fd5cdb4f6bfade23ec14639dfad58fa8fbd67a3f3867c800c0dc7"
+  },
+  {
+    "kind": "sentences",
+    "id": "where_market",
+    "nepali": "बजार कहाँ छ?",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "aa4201f257ab23a1e9b5b7b551d36f43082612d8269cde9d7d1a4cb33520ca35"
+  },
+  {
+    "kind": "sentences",
+    "id": "need_taxi",
+    "nepali": "मलाई ट्याक्सी चाहियो।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "bde50f738ddc68e9b6d7a3042d7e425b9162643325d6ef6093711d7f91c1c060"
+  },
+  {
+    "kind": "sentences",
+    "id": "this_hotel",
+    "nepali": "यो होटल राम्रो छ।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "2c531db7dbaca8eb86a553b68f39863081796e887d4e5bbe129e0ed8b9c5aaeb"
+  },
+  {
+    "kind": "sentences",
+    "id": "room_big",
+    "nepali": "कोठा ठूलो छ।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "fdbd3ca114f08e93064ae46ceb8096f24a3b2ca8acbdaad28dda0ad2db9aaa41"
+  },
+  {
+    "kind": "sentences",
+    "id": "house_small",
+    "nepali": "घर सानो छ।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "8e264436533e937ebb7156309a05a02d54c46aed43117c405eb964b1129193d3"
+  },
+  {
+    "kind": "sentences",
+    "id": "today_good",
+    "nepali": "आज मौसम राम्रो छ।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "056b2bc5bd0c0191cba4dd685fb0b5edcd61c5cb9d6430608b66465a45db6b4c"
+  },
+  {
+    "kind": "sentences",
+    "id": "today_food_good",
+    "nepali": "आज खाना राम्रो छ।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "476596757b3413dbd59ecb3485fcf00ea98313a1abec162234354f0ebc952a1d"
+  },
+  {
+    "kind": "sentences",
+    "id": "today_tea_good",
+    "nepali": "आज चिया राम्रो छ।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "3b88f380c59ed90f4a6d6ce761e8ba0762611884785e678645b5edcaa27ed523"
+  },
+  {
+    "kind": "sentences",
+    "id": "today_road_good",
+    "nepali": "आज बाटो राम्रो छ।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "75887d22e243243180d0e1d91f5987fbc2d58abb8891e7e301e5c5846590af08"
+  },
+  {
+    "kind": "sentences",
+    "id": "tomorrow_go",
+    "nepali": "म भोलि जान्छु।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "8a889417960a0a16bb306933e15f195d0ac8ff02e431c921f5ec1210bef18168"
+  },
+  {
+    "kind": "sentences",
+    "id": "now_here",
+    "nepali": "म अहिले यहाँ छु।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "31c5fa50e571d4c79493c646d9b7619c3ba7862c69deae0027f4ca3df130b5f2"
+  },
+  {
+    "kind": "sentences",
+    "id": "how_much",
+    "nepali": "यो कति पर्छ?",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "cdc802d10ad12386084368c453a8e313f4d849bce83910d9293fac9c980a3985"
+  },
+  {
+    "kind": "sentences",
+    "id": "too_expensive",
+    "nepali": "यो महँगो छ।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "c520829f8cea325803a9ab4117616c6cd7668526574dc41212cb0bdf58ab7bb5"
+  },
+  {
+    "kind": "sentences",
+    "id": "cheap_good",
+    "nepali": "यो सस्तो र राम्रो छ।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "57aa704995352c84a84528cd09ad81fb51042fb48a3a540ada6a61d4d656f46f"
+  },
+  {
+    "kind": "sentences",
+    "id": "one_tea",
+    "nepali": "एउटा चिया दिनुहोस्।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "a79d0d86789a996eaa52998342e696217f9241d2f93c1971679cd1d6f973ab73"
+  },
+  {
+    "kind": "sentences",
+    "id": "two_water",
+    "nepali": "दुई बोतल पानी दिनुहोस्।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "9556ef9ed155323de9724f903b2164851b483781a04958c2e7538b0eabd85e50"
+  },
+  {
+    "kind": "sentences",
+    "id": "what_is_this",
+    "nepali": "यो के हो?",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "6ea43f03107eff87b1734a7386d9e2ead8a35191d0cf90a7c8eba809cce3111f"
+  },
+  {
+    "kind": "sentences",
+    "id": "where_are_you",
+    "nepali": "तपाईं कहाँ हुनुहुन्छ?",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "73f0fe4deb6d5544b7b5c7a344ae8a9246ec67461dbe3f806b92824dc0b75e68"
+  },
+  {
+    "kind": "sentences",
+    "id": "friend_home",
+    "nepali": "मेरो साथी घरमा छ।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "a0523edb0c85b9d5d67c132f233de210360a5d00e2210a6aa009f49dcde42eb4"
+  },
+  {
+    "kind": "sentences",
+    "id": "this_house",
+    "nepali": "यो घर हो।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "e18a11d5847c2280459c6f2363cff6e4b3557c60b2c1298f3841c8d2802d0799"
+  },
+  {
+    "kind": "sentences",
+    "id": "this_book",
+    "nepali": "यो किताब हो।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "690fc472a8f3eda5283334c6d1b1f85496ce88a43f921e008a2dc40597e0d984"
+  },
+  {
+    "kind": "sentences",
+    "id": "this_pen",
+    "nepali": "यो कलम हो।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "3c3935b526330d0218b8cf697313cde032ce8dfa20c406e027ec5b5e1f248f02"
+  },
+  {
+    "kind": "sentences",
+    "id": "this_notebook",
+    "nepali": "यो मेरो कापी हो।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "83b3331a315871ac1f51a99de791a2d3444a78380b7301028855e27119f1f740"
+  },
+  {
+    "kind": "sentences",
+    "id": "my_bag",
+    "nepali": "यो मेरो झोला हो।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "0e28a16c332d0bc90f0c71a41cdf9190f4651226cbd29b785415da8565021dc4"
+  },
+  {
+    "kind": "sentences",
+    "id": "my_room",
+    "nepali": "यो मेरो कोठा हो।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "6be2326659fd49f04c200ba775629a6c170af2694b70adc5e4d0b2b287d8dbf3"
+  },
+  {
+    "kind": "sentences",
+    "id": "whose_book",
+    "nepali": "यो कस्को किताब हो?",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "779183b0c911682639a1576532338b3079f5ecedbf6581a68a5d0524e8b3de61"
+  },
+  {
+    "kind": "sentences",
+    "id": "what_place",
+    "nepali": "यो कुन ठाउँ हो?",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "9203c36d7a977b1b41ee95aab252c3151747fc7e2d0ce1bd3e7373acc05b87a0"
+  },
+  {
+    "kind": "sentences",
+    "id": "where_house",
+    "nepali": "घर कहाँ छ?",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "1a039ece57730e5470c48acc5954e605cc6346528c3748e7577f0f1f837591ce"
+  },
+  {
+    "kind": "sentences",
+    "id": "where_class",
+    "nepali": "कक्षा कहाँ छ?",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "b626b5386639fdb3fa1ce0a32c7974b138c4d2cad94eced80eeeb1dfb2a67cc9"
+  },
+  {
+    "kind": "sentences",
+    "id": "i_am_home",
+    "nepali": "म घरमा छु।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "19364594005648ecc9a6247f50192d226a3f5f4ba227b57defc0497b3346a4c9"
+  },
+  {
+    "kind": "sentences",
+    "id": "i_drink_water",
+    "nepali": "म पानी पिउँछु।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "c5c250326047abb83fd89e49d8e15e534dfd89306315b4252e5b9643c244363c"
+  },
+  {
+    "kind": "sentences",
+    "id": "i_eat_food",
+    "nepali": "म खाना खान्छु।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "e41bc5e46fd2693cf1d47e4671c116ea334ccbe54f508134f9bacfb8e0f2db50"
+  },
+  {
+    "kind": "sentences",
+    "id": "i_like_tea",
+    "nepali": "मलाई चिया मन पर्छ।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "c1fa81b4ace748f4c961b2958b34531403a97b07c02aad1a2b1674a67ec72019"
+  },
+  {
+    "kind": "sentences",
+    "id": "i_like_momos",
+    "nepali": "मलाई मोमो मन पर्छ।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "312b92c1a3e991ddacfebfffc0ee12aeb215df248a08ea5ccb7c89d0ae7dcd52"
+  },
+  {
+    "kind": "sentences",
+    "id": "i_speak_nepali",
+    "nepali": "म नेपाली बोल्छु।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "490095bf8aeb5bc0ef58a10ac8531adc077793dc3b5ebc0afd9c60d9c9db9805"
+  },
+  {
+    "kind": "sentences",
+    "id": "i_understand",
+    "nepali": "म बुझ्छु।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "ee4b65cca9e8c6322ea38de7036b3a72582fa99a8332eecd5c23407d3624bd02"
+  },
+  {
+    "kind": "sentences",
+    "id": "i_dont_understand",
+    "nepali": "मैले बुझिनँ।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "4b19709bc689412269f025039ff03ef94fb897e9b3b7d7f187ae12b7cd755da7"
+  },
+  {
+    "kind": "sentences",
+    "id": "say_again",
+    "nepali": "फेरि भन्नुहोस्।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "39b81bce0441d5a43715080f54c6b59346e7af49875fd9eda5a4520c8b532ec6"
+  },
+  {
+    "kind": "sentences",
+    "id": "speak_slowly_short",
+    "nepali": "बिस्तारै भन्नुहोस्।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "3f6e2db79cda65e3581734b15c7cad9219f15b289d3cc5fc6ed6c69641183871"
+  },
+  {
+    "kind": "sentences",
+    "id": "where_go",
+    "nepali": "तपाईं कहाँ जानुहुन्छ?",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "400ef5bd75aa202271c70c6f909737d17400252c50a2faf7ff5e74c1caea9d8e"
+  },
+  {
+    "kind": "sentences",
+    "id": "i_go_market",
+    "nepali": "म बजार जान्छु।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "d848aa9c8861631059c0369c7b8e8b4fa3e4aeccff2c516cdeb0b49ae17cfd4d"
+  },
+  {
+    "kind": "sentences",
+    "id": "come_here",
+    "nepali": "यहाँ आउनुहोस्।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "9e8d2145d74717526e5594cda5abbbe4144e453b2d6cf3de2f71d64f0ef71347"
+  },
+  {
+    "kind": "sentences",
+    "id": "sit_here",
+    "nepali": "यहाँ बस्नुहोस्।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "7d6228471de90f75052345556504ed37d3b6ba6d39bc7b78983603277a58f252"
+  },
+  {
+    "kind": "sentences",
+    "id": "tea_hot",
+    "nepali": "चिया तातो छ।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "8813cc1c7fd09814106d4248e8badde47465e3320dd641423d49222ceab9dc3e"
+  },
+  {
+    "kind": "sentences",
+    "id": "water_cold",
+    "nepali": "पानी चिसो छ।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "38c9629e35e9bc0a5acb65fa67560133bcb7eaf3ab2e92c86e3a11139f24aeb0"
+  },
+  {
+    "kind": "sentences",
+    "id": "food_good_today",
+    "nepali": "आज खाना मिठो छ।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "62ff0da554e6be97511c651d0e7689bc397b807cf0dc16a7dd8e4ca03583536d"
+  },
+  {
+    "kind": "sentences",
+    "id": "room_small",
+    "nepali": "कोठा सानो छ।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "93ac11ff75b993593d9e038396a296d92a0c083ef2aaacbcfc5972af644b63e0"
+  },
+  {
+    "kind": "sentences",
+    "id": "hotel_expensive",
+    "nepali": "होटल महँगो छ।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "fab9b561def42f26eafd6c08687268d5cc87b4af994d7eb9f792545ac4726fde"
+  },
+  {
+    "kind": "sentences",
+    "id": "book_here",
+    "nepali": "किताब यहाँ छ।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "3ea2e628956b393b2c9c6e9fd4e6ebd205b9a9c5926ad3e98f8724186bb866e8"
+  },
+  {
+    "kind": "sentences",
+    "id": "bag_there",
+    "nepali": "झोला त्यहाँ छ।",
+    "voice": "ne-NP-HemkalaNeural",
+    "sha256": "0cffe1a0f7c2a8315272b2c5c448c8aceed723df05893621ee0ce0048de6e402"
+  }
+]
