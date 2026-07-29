@@ -59,7 +59,7 @@ const lessonLetters = [
   ...alphabet.filter((item) => item.type === "vowel")
 ];
 const phaseIntervals = content.phaseIntervals;
-const appVersion = "v52";
+const appVersion = "v53";
 const baseStoreKey = "nepali-pwa-progress-v13";
 const profileListKey = "nepali-pwa-profiles-v1";
 const activeProfileKey = "nepali-pwa-active-profile-v1";
@@ -70,6 +70,7 @@ const soundKey = "nepali-pwa-sound-v1";
 const legacyStoreKey = "nepali-pwa-progress-v1";
 const lessonUnitGap = 4;
 const firstPracticeMinGap = 4;
+const sameDayReviewDelayMs = 6 * 60 * 60 * 1000;
 const maxNewLessonUnits = 4;
 const correctSoundVolume = 0.12;
 const letterAudioByChar = {
@@ -212,6 +213,7 @@ const state = {
   cards: {},
   streak: 0,
   lastLessonDate: null,
+  lastLessonAt: null,
   mediaRecorder: null,
   recordingChunks: [],
   drawingCompared: false,
@@ -365,6 +367,7 @@ function resetProgressState() {
   state.cards = {};
   state.streak = 0;
   state.lastLessonDate = null;
+  state.lastLessonAt = null;
 }
 
 function ensureCard(kind, item) {
@@ -375,7 +378,8 @@ function ensureCard(kind, item) {
       nextDue: todayKey(),
       correct: 0,
       wrong: 0,
-      lastSeen: null
+      lastSeen: null,
+      lastSeenAt: null
     };
   }
   return state.cards[key];
@@ -395,6 +399,28 @@ function isDue(card) {
 
 function isNew(card) {
   return card.correct === 0 && card.wrong === 0;
+}
+
+function cardSeenAt(card) {
+  if (card.lastSeenAt) {
+    const timestamp = Date.parse(card.lastSeenAt);
+    if (Number.isFinite(timestamp)) return timestamp;
+  }
+  if (card.lastSeen) {
+    const timestamp = Date.parse(`${card.lastSeen}T12:00:00`);
+    if (Number.isFinite(timestamp)) return timestamp;
+  }
+  return null;
+}
+
+function isSameDayReviewBlocked(card) {
+  const seenAt = cardSeenAt(card);
+  if (!seenAt || card.lastSeen !== todayKey()) return false;
+  return Date.now() - seenAt < sameDayReviewDelayMs;
+}
+
+function isEligibleForLesson(kind, item) {
+  return !isSameDayReviewBlocked(ensureCard(kind, item));
 }
 
 function dailyNewLimit(kind) {
@@ -496,12 +522,16 @@ function loadProgress() {
         nextDue: card.nextDue || todayKey(),
         correct: Number(card.correct) || 0,
         wrong: Number(card.wrong) || 0,
-        lastSeen: card.lastSeen || null
+        lastSeen: card.lastSeen || null,
+        lastSeenAt: card.lastSeenAt || null
       };
     });
     state.streak = Math.max(state.streak, Number(saved.streak) || 0);
     if (!state.lastLessonDate || (saved.lastLessonDate && saved.lastLessonDate > state.lastLessonDate)) {
       state.lastLessonDate = saved.lastLessonDate || state.lastLessonDate;
+    }
+    if (!state.lastLessonAt || (saved.lastLessonAt && saved.lastLessonAt > state.lastLessonAt)) {
+      state.lastLessonAt = saved.lastLessonAt || state.lastLessonAt;
     }
   });
   if (snapshots.length) saveProgress();
@@ -512,7 +542,8 @@ function saveProgress() {
     knownLetters: [...state.knownLetters],
     cards: state.cards,
     streak: state.streak,
-    lastLessonDate: state.lastLessonDate
+    lastLessonDate: state.lastLessonDate,
+    lastLessonAt: state.lastLessonAt
   }));
 }
 
@@ -1026,7 +1057,7 @@ function review(kind, correct) {
   }
 }
 
-function reviewItem(kind, item, correct) {
+function reviewItem(kind, item, correct, seenAt = new Date().toISOString()) {
   const card = ensureCard(kind, item);
   if (correct) {
     card.phase = Math.min(6, card.phase + 1);
@@ -1036,6 +1067,7 @@ function reviewItem(kind, item, correct) {
     card.wrong += 1;
   }
   card.lastSeen = todayKey();
+  card.lastSeenAt = seenAt;
   card.nextDue = todayKey(phaseIntervals[card.phase - 1]);
   saveProgress();
   renderProgress();
@@ -1117,19 +1149,17 @@ function pickLessonUnits() {
 
 function pickLessonGroup(kind, items, count) {
   const selected = [];
-  const knownItems = items.filter((item) => !isNew(ensureCard(kind, item)));
-  const newItems = items.filter((item) => isNew(ensureCard(kind, item)));
+  const availableItems = items.filter((item) => isEligibleForLesson(kind, item));
+  const knownItems = availableItems.filter((item) => !isNew(ensureCard(kind, item)));
+  const newItems = availableItems.filter((item) => isNew(ensureCard(kind, item)));
   // Erst Fehler und fällige Wiederholungen, danach bekannte Inhalte zur
   // Festigung. Neue Inhalte füllen erst am Ende auf, damit Hör- und
   // Schreibaufgaben auch außerhalb der aktuellen Einführung bleiben.
   addLessonItems(selected, knownItems.filter((item) => isDue(ensureCard(kind, item)) && ensureCard(kind, item).wrong > 0), count);
   addLessonItems(selected, knownItems.filter((item) => isDue(ensureCard(kind, item))), count);
-  const knownTarget = newItems.length ? Math.max(0, count - 1) : count;
-  addLessonItems(selected, knownItems, knownTarget);
   addLessonItems(selected, newItems.filter((item) => isDue(ensureCard(kind, item))), count);
   addLessonItems(selected, newItems, count);
   addLessonItems(selected, knownItems, count);
-  addLessonItems(selected, items, count);
   return shuffle(selected.slice(0, count).map((item) => ({ kind, item, isNew: isNew(ensureCard(kind, item)) })));
 }
 
@@ -1156,6 +1186,7 @@ function fillLessonUnits(units, minimumCount) {
   const selectedKeys = new Set(selected.map((unit) => unitKey(unit.kind, unit.item)));
   const candidates = allLearningItems()
     .filter(({ kind, item }) => !selectedKeys.has(unitKey(kind, item)))
+    .filter(({ kind, item }) => isEligibleForLesson(kind, item))
     .filter(({ kind, item }) => kind !== "word" || !isNew(ensureCard(kind, item)))
     .sort((a, b) => unitPriority(a) - unitPriority(b));
   candidates.forEach((candidate) => {
@@ -1205,10 +1236,10 @@ function uniqueLessonUnits(units) {
 
 function pickLessonItems(kind, count, maxNew = 1) {
   const items = kind === "letter" ? lessonLetters : kind === "word" ? words : sentences;
-  const due = items.filter((item) => isDue(ensureCard(kind, item)));
+  const due = items.filter((item) => isDue(ensureCard(kind, item)) && isEligibleForLesson(kind, item));
   const newItems = due.filter((item) => isNew(ensureCard(kind, item)));
   const reviewItems = due.filter((item) => !isNew(ensureCard(kind, item)));
-  const fallbackReviewItems = items.filter((item) => !isNew(ensureCard(kind, item)));
+  const fallbackReviewItems = items.filter((item) => !isNew(ensureCard(kind, item)) && isEligibleForLesson(kind, item));
   const selectedNewItems = kind === "word" ? pickNewWords(newItems, maxNew) : newItems.slice(0, maxNew);
   const ordered = uniqueItems([...selectedNewItems, ...reviewItems, ...fallbackReviewItems]);
   if (!ordered.length) return newItems.slice(0, 1);
@@ -1755,7 +1786,7 @@ function renderRecallStep(step) {
       <div class="recall-answer hidden" id="recallAnswer">
         <strong>${answerText}</strong>
         ${romanLine(step.item, step)}
-        ${step.type === "wordRecall" ? `<button class="secondary-button audio-inline-button" id="recallAudioButton" type="button" aria-label="Wort anhören">${audioIcon()}</button>` : ""}
+        ${(step.type === "wordRecall" || step.type === "sentenceRecall") ? `<button class="secondary-button audio-inline-button" id="recallAudioButton" type="button" aria-label="${isSentence ? "Satz" : "Wort"} anhören">${audioIcon()}</button>` : ""}
       </div>
     </div>
     <div class="recall-actions hidden" id="recallActions">
@@ -1778,9 +1809,14 @@ function renderRecallStep(step) {
 function bindLessonSelfCheck() {
   els.lessonContinueButton.disabled = true;
   els.lessonStage.querySelectorAll("[data-self-check]").forEach((button) => {
+    button.setAttribute("aria-pressed", "false");
     button.addEventListener("click", () => {
-      els.lessonStage.querySelectorAll("[data-self-check]").forEach((item) => item.classList.remove("selected"));
+      els.lessonStage.querySelectorAll("[data-self-check]").forEach((item) => {
+        item.classList.remove("selected");
+        item.setAttribute("aria-pressed", "false");
+      });
       button.classList.add("selected");
+      button.setAttribute("aria-pressed", "true");
       state.lesson.selected = [button];
       els.lessonContinueButton.classList.remove("is-hidden-until-ready");
       els.lessonContinueButton.disabled = false;
@@ -2076,7 +2112,9 @@ function lessonCompleteText(summary) {
 }
 
 function evaluateLessonRun() {
-  lessonUnits().forEach((unit) => reviewItem(unit.kind, unit.item, unitPassed(unit.key)));
+  const completedAt = new Date().toISOString();
+  lessonUnits().forEach((unit) => reviewItem(unit.kind, unit.item, unitPassed(unit.key), completedAt));
+  state.lastLessonAt = completedAt;
   updateDailyLessonStreak();
   saveProgress();
   renderProgress();
