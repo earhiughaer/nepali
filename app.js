@@ -59,7 +59,7 @@ const lessonLetters = [
   ...alphabet.filter((item) => item.type === "vowel")
 ];
 const phaseIntervals = content.phaseIntervals;
-const appVersion = "v53";
+const appVersion = "v54";
 const baseStoreKey = "nepali-pwa-progress-v13";
 const profileListKey = "nepali-pwa-profiles-v1";
 const activeProfileKey = "nepali-pwa-active-profile-v1";
@@ -85,6 +85,8 @@ const letterAudioByChar = {
   "ऐ": "alphabet/vowels/09_ai_ऐ.mp3",
   "ओ": "alphabet/vowels/10_o_ओ.mp3",
   "औ": "alphabet/vowels/11_au_औ.mp3",
+  "अं": "alphabet/vowels/12_am_अं.mp3",
+  "अः": "alphabet/vowels/13_ah_अः.mp3",
   "क": "alphabet/letters/01_ka_क.mp3",
   "ख": "alphabet/letters/02_kha_ख.mp3",
   "ग": "alphabet/letters/03_ga_ग.mp3",
@@ -218,6 +220,7 @@ const state = {
   recordingChunks: [],
   drawingCompared: false,
   activeAudio: null,
+  audioContext: null,
   correctSound: null,
   levelUpSound: null,
   soundEnabled: true,
@@ -1080,6 +1083,7 @@ function reviewItem(kind, item, correct, seenAt = new Date().toISOString()) {
 
 function startLesson() {
   prepareCorrectSound();
+  prepareAudioContext();
   const steps = buildLessonSteps();
   state.lesson = {
     index: 0,
@@ -1294,6 +1298,7 @@ function nextQueueIndex(queues, history, cursor) {
 
   const normal = lessonCandidateIndexes(queues, history, cursor)
     .filter(({ step }) => !hasRecentUnit(history, step.unit, lessonUnitGap))
+    .filter(({ step }) => !isFirstPracticeAfterTeach(step, history) || distanceSinceUnit(history, step.unit) >= firstPracticeMinGap)
     .filter(({ step }) => !isTeachStep(step) || !hasReadyFirstPractice(queues, history));
   if (normal.length) return pickLessonCandidate(normal, history).queueIndex;
 
@@ -1327,7 +1332,10 @@ function hasReadyFirstPractice(queues, history) {
 function bestFallbackQueue(queues, history, cursor) {
   const lastUnit = history.length ? history[history.length - 1].unit : null;
   let best = { queueIndex: queues.findIndex((queue) => queue.length), distance: -1 };
-  queues.forEach((queue, queueIndex) => {
+  const gapSafeQueues = queues.filter((queue) => queue.length && distanceSinceUnit(history, queue[0].unit) >= firstPracticeMinGap);
+  const candidateQueues = gapSafeQueues.length ? gapSafeQueues : queues;
+  candidateQueues.forEach((queue) => {
+    const queueIndex = queues.indexOf(queue);
     if (!queue.length) return;
     if (queue[0].unit === lastUnit && queues.some((candidate) => candidate.length && candidate[0].unit !== lastUnit)) return;
     const distance = distanceSinceUnit(history, queue[0].unit);
@@ -1696,7 +1704,6 @@ function renderWordRecognizeStep(step) {
     </div>
   `;
   bindLessonOptions();
-  if (shouldShowRoman(step)) bindAnswerAudio(options);
   bindLessonAudio(step.item, null);
 }
 
@@ -1893,15 +1900,6 @@ function optionButtonMarkup(item, correct, step) {
       ${romanLine(item, step)}
     </button>
   `;
-}
-
-function bindAnswerAudio(options) {
-  els.lessonStage.querySelectorAll("[data-item-id]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const item = options.find((candidate) => candidate.id === button.dataset.itemId);
-      if (item) playItem(item);
-    });
-  });
 }
 
 function bindLessonAudio(word, sentence) {
@@ -2276,30 +2274,21 @@ async function playItem(item, visible = false) {
   stopActiveAudio();
   if (item.audio) {
     try {
-      const player = visible ? els.nativePlayback : new Audio();
-      player.src = item.audio;
-      player.currentTime = 0;
-      if (visible) player.classList.remove("hidden");
-      state.activeAudio = player;
-      const usable = await new Promise((resolve) => {
-        let settled = false;
-        const finish = (value) => {
-          if (settled) return;
-          settled = true;
-          window.clearTimeout(timeout);
-          player.removeEventListener("loadedmetadata", onMetadata);
-          player.removeEventListener("error", onError);
-          resolve(value);
-        };
-        const onMetadata = () => finish(Number.isFinite(player.duration) && player.duration > 0);
-        const onError = () => finish(false);
-        const timeout = window.setTimeout(() => finish(false), 1600);
-        player.addEventListener("loadedmetadata", onMetadata, { once: true });
-        player.addEventListener("error", onError, { once: true });
-        player.load();
-      });
-      if (!usable) throw new Error("Audio-Datei ist leer oder nicht vorhanden");
-      await player.play();
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) throw new Error("Web Audio wird nicht unterstützt");
+      if (!state.audioContext) state.audioContext = new AudioContextClass();
+      if (state.audioContext.state === "suspended") await state.audioContext.resume();
+      const response = await fetch(item.audio);
+      if (!response.ok) throw new Error("Audio-Datei ist nicht vorhanden");
+      const buffer = await state.audioContext.decodeAudioData(await response.arrayBuffer());
+      const source = state.audioContext.createBufferSource();
+      source.buffer = buffer;
+      source.connect(state.audioContext.destination);
+      source.onended = () => {
+        if (state.activeAudio === source) state.activeAudio = null;
+      };
+      state.activeAudio = source;
+      source.start(0);
       return;
     } catch {
       stopActiveAudio();
@@ -2345,7 +2334,12 @@ async function playLevelUpSound() {
 
 function stopActiveAudio() {
   if (state.activeAudio) {
-    state.activeAudio.pause();
+    try {
+      if (typeof state.activeAudio.stop === "function") state.activeAudio.stop();
+      else state.activeAudio.pause();
+    } catch {
+      // Die Quelle kann zwischenzeitlich bereits beendet sein.
+    }
     state.activeAudio = null;
   }
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
@@ -2364,6 +2358,13 @@ function prepareCorrectSound() {
   }
 }
 
+function prepareAudioContext() {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+  if (!state.audioContext) state.audioContext = new AudioContextClass();
+  if (state.audioContext.state === "suspended") state.audioContext.resume().catch(() => {});
+}
+
 function renderSoundButton() {
   if (!els.lessonSoundButton) return;
   els.lessonSoundButton.innerHTML = state.soundEnabled ? audioIcon() : mutedAudioIcon();
@@ -2374,7 +2375,12 @@ function renderSoundButton() {
 function toggleSound() {
   state.soundEnabled = !state.soundEnabled;
   if (!state.soundEnabled && state.activeAudio) {
-    state.activeAudio.pause();
+    try {
+      if (typeof state.activeAudio.stop === "function") state.activeAudio.stop();
+      else state.activeAudio.pause();
+    } catch {
+      // Die Quelle kann zwischenzeitlich bereits beendet sein.
+    }
     state.activeAudio = null;
   }
   saveSoundSetting();
