@@ -174,7 +174,7 @@ window.NEPALI_CONTENT = {
   ]
 };
 
-const audioVersion = "v55";
+const audioVersion = "v56";
 
 window.NEPALI_CONTENT.words.forEach((item) => {
   item.audio = `audio/words/${item.id}.wav?${audioVersion}`;

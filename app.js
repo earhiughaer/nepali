@@ -59,7 +59,7 @@ const lessonLetters = [
   ...alphabet.filter((item) => item.type === "vowel")
 ];
 const phaseIntervals = content.phaseIntervals;
-const appVersion = "v55";
+const appVersion = "v56";
 const baseStoreKey = "nepali-pwa-progress-v13";
 const profileListKey = "nepali-pwa-profiles-v1";
 const activeProfileKey = "nepali-pwa-active-profile-v1";
@@ -220,7 +220,6 @@ const state = {
   recordingChunks: [],
   drawingCompared: false,
   activeAudio: null,
-  audioContext: null,
   correctSound: null,
   levelUpSound: null,
   soundEnabled: true,
@@ -1083,7 +1082,6 @@ function reviewItem(kind, item, correct, seenAt = new Date().toISOString()) {
 
 function startLesson() {
   prepareCorrectSound();
-  prepareAudioContext();
   const steps = buildLessonSteps();
   state.lesson = {
     index: 0,
@@ -2274,30 +2272,12 @@ async function playItem(item, visible = false) {
   stopActiveAudio();
   if (item.audio) {
     try {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) throw new Error("Web Audio wird nicht unterstützt");
-      if (!state.audioContext) state.audioContext = new AudioContextClass();
-      if (state.audioContext.state === "suspended") await state.audioContext.resume();
-      const response = await fetch(item.audio);
-      if (!response.ok) throw new Error("Audio-Datei ist nicht vorhanden");
-      const buffer = await state.audioContext.decodeAudioData(await response.arrayBuffer());
-      const source = state.audioContext.createBufferSource();
-      source.buffer = buffer;
-      source.connect(state.audioContext.destination);
-      source.onended = () => {
-        if (state.activeAudio === source) state.activeAudio = null;
-      };
-      state.activeAudio = source;
-      source.start(0);
+      await playItemWithNativeAudio(item, visible);
       return;
     } catch {
       stopActiveAudio();
-      try {
-        await playItemWithNativeAudio(item, visible);
-      } catch {
-        // Never replace a missing Nepali recording with an arbitrary device voice.
-        // A Hindi or default system voice would teach the wrong pronunciation.
-      }
+      // Never replace a missing Nepali recording with an arbitrary device voice.
+      // A Hindi or default system voice would teach the wrong pronunciation.
       return;
     }
   }
@@ -2387,13 +2367,6 @@ function prepareCorrectSound() {
     state.levelUpSound.preload = "auto";
     state.levelUpSound.load();
   }
-}
-
-function prepareAudioContext() {
-  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextClass) return;
-  if (!state.audioContext) state.audioContext = new AudioContextClass();
-  if (state.audioContext.state === "suspended") state.audioContext.resume().catch(() => {});
 }
 
 function renderSoundButton() {
