@@ -59,7 +59,7 @@ const lessonLetters = [
   ...alphabet.filter((item) => item.type === "vowel")
 ];
 const phaseIntervals = content.phaseIntervals;
-const appVersion = "v54";
+const appVersion = "v55";
 const baseStoreKey = "nepali-pwa-progress-v13";
 const profileListKey = "nepali-pwa-profiles-v1";
 const activeProfileKey = "nepali-pwa-active-profile-v1";
@@ -2292,12 +2292,43 @@ async function playItem(item, visible = false) {
       return;
     } catch {
       stopActiveAudio();
-      // Never replace a missing Nepali recording with an arbitrary device voice.
-      // A Hindi or default system voice would teach the wrong pronunciation.
+      try {
+        await playItemWithNativeAudio(item, visible);
+      } catch {
+        // Never replace a missing Nepali recording with an arbitrary device voice.
+        // A Hindi or default system voice would teach the wrong pronunciation.
+      }
       return;
     }
   }
   // Missing audio is intentionally silent until a verified Nepali recording exists.
+}
+
+async function playItemWithNativeAudio(item, visible) {
+  const player = visible ? els.nativePlayback : new Audio();
+  player.src = item.audio;
+  player.currentTime = 0;
+  if (visible) player.classList.remove("hidden");
+  state.activeAudio = player;
+  const usable = await new Promise((resolve) => {
+    let settled = false;
+    const finish = (value) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timeout);
+      player.removeEventListener("loadedmetadata", onMetadata);
+      player.removeEventListener("error", onError);
+      resolve(value);
+    };
+    const onMetadata = () => finish(Number.isFinite(player.duration) && player.duration > 0);
+    const onError = () => finish(false);
+    const timeout = window.setTimeout(() => finish(false), 1600);
+    player.addEventListener("loadedmetadata", onMetadata, { once: true });
+    player.addEventListener("error", onError, { once: true });
+    player.load();
+  });
+  if (!usable) throw new Error("Audio-Datei ist leer oder nicht vorhanden");
+  await player.play();
 }
 
 async function playCorrectSound() {
