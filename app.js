@@ -59,7 +59,7 @@ const lessonLetters = [
   ...alphabet.filter((item) => item.type === "vowel")
 ];
 const phaseIntervals = content.phaseIntervals;
-const appVersion = "v65";
+const appVersion = "v66";
 const baseStoreKey = "nepali-pwa-progress-v13";
 const profileListKey = "nepali-pwa-profiles-v1";
 const activeProfileKey = "nepali-pwa-active-profile-v1";
@@ -208,10 +208,9 @@ const state = {
   sentenceFilter: "all",
   letterIndex: 0,
   trainingItem: null,
-  trainingRecentItemIds: [],
   trainingReviewQueue: [],
-  trainingQuestionNumber: 0,
   trainingDirection: "roman-char",
+  trainingAnswerMode: "choice",
   trainingDrawingCompared: false,
   letterFlipped: false,
   wordIndex: 0,
@@ -537,6 +536,93 @@ function trainingItems() {
   });
 }
 
+function trainingScheduleKey() {
+  return `nepali-pwa-training-schedule-v1:${state.profileId}`;
+}
+
+function loadTrainingSchedule() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(trainingScheduleKey()) || "null");
+    return {
+      sequence: Number.isInteger(saved?.sequence) ? saved.sequence : 0,
+      itemCounts: saved?.itemCounts && typeof saved.itemCounts === "object" ? saved.itemCounts : {},
+      combinations: saved?.combinations && typeof saved.combinations === "object" ? saved.combinations : {},
+      recentItemIds: Array.isArray(saved?.recentItemIds) ? saved.recentItemIds.slice(-3) : []
+    };
+  } catch {
+    return { sequence: 0, itemCounts: {}, combinations: {}, recentItemIds: [] };
+  }
+}
+
+function saveTrainingSchedule(schedule) {
+  try {
+    localStorage.setItem(trainingScheduleKey(), JSON.stringify(schedule));
+  } catch {
+    // Training bleibt auch verfügbar, wenn lokaler Speicher nicht beschreibbar ist.
+  }
+}
+
+function chooseTrainingQuestion(items, directions, answerModes) {
+  const schedule = loadTrainingSchedule();
+  const options = items.flatMap((item) => directions.flatMap((direction) => answerModes.map((answerMode) => ({
+    item,
+    direction,
+    answerMode,
+    key: `${item.id}|${direction}|${answerMode}`
+  }))));
+  // Halte Zeichen mindestens drei andere Fragen auseinander, wenn genug Auswahl da ist.
+  const notRecent = options.filter((option) => !schedule.recentItemIds.includes(option.item.id));
+  const eligibleOptions = notRecent.length ? notRecent : options;
+  const itemCount = (option) => Number(schedule.itemCounts[option.item.id]?.count) || 0;
+  const combinationCount = (option) => Number(schedule.combinations[option.key]?.count) || 0;
+  const leastSeenCount = Math.min(...eligibleOptions.map(itemCount));
+  let candidates = eligibleOptions.filter((option) => itemCount(option) === leastSeenCount);
+
+  const leastUsedCombination = Math.min(...candidates.map(combinationCount));
+  candidates = candidates.filter((option) => combinationCount(option) === leastUsedCombination);
+
+  // Fehler bleiben vorrangig, wenn der betroffene Kandidat ohnehin gleich fair dran wäre.
+  const queued = candidates.filter((option) => state.trainingReviewQueue.includes(option.item.id));
+  if (queued.length) candidates = queued;
+  const now = Date.now();
+  const observedAges = candidates
+    .map((option) => Number(schedule.combinations[option.key]?.lastAt))
+    .filter((lastAt) => Number.isFinite(lastAt) && lastAt > 0)
+    .map((lastAt) => Math.max(0, now - lastAt));
+  const oldestAge = Math.max(1, ...observedAges);
+  const weightedCandidates = candidates.map((option) => {
+    const lastAt = Number(schedule.combinations[option.key]?.lastAt) || 0;
+    // Ältere oder bisher unversuchte Kombinationen haben mehr Gewicht, bleiben aber nicht fest vorgegeben.
+    const weight = lastAt ? 1 + (Math.max(0, now - lastAt) / oldestAge) * 2 : 3;
+    return { option, weight };
+  });
+  const weightTotal = weightedCandidates.reduce((sum, candidate) => sum + candidate.weight, 0);
+  let roll = Math.random() * weightTotal;
+  let selected = weightedCandidates[weightedCandidates.length - 1].option;
+  for (const candidate of weightedCandidates) {
+    roll -= candidate.weight;
+    if (roll < 0) {
+      selected = candidate.option;
+      break;
+    }
+  }
+
+  schedule.sequence += 1;
+  schedule.itemCounts[selected.item.id] = {
+    count: itemCount(selected) + 1,
+    lastAt: now,
+    lastSequence: schedule.sequence
+  };
+  schedule.combinations[selected.key] = {
+    count: combinationCount(selected) + 1,
+    lastAt: now,
+    lastSequence: schedule.sequence
+  };
+  schedule.recentItemIds = [...schedule.recentItemIds, selected.item.id].slice(-3);
+  saveTrainingSchedule(schedule);
+  return selected;
+}
+
 function startAlphabetTraining() {
   const items = trainingItems();
   if (!items.length) {
@@ -544,20 +630,23 @@ function startAlphabetTraining() {
     els.trainingFeedback.classList.add("is-wrong");
     return;
   }
-  const candidates = items.filter((item) => !state.trainingRecentItemIds.includes(item.id));
-  const queuedItemIndex = state.trainingReviewQueue.findIndex((id) => candidates.some((item) => item.id === id));
-  const queuedId = queuedItemIndex >= 0 ? state.trainingReviewQueue.splice(queuedItemIndex, 1)[0] : null;
-  const target = queuedId
-    ? candidates.find((item) => item.id === queuedId)
-    : candidates[Math.floor(Math.random() * candidates.length)];
-  state.trainingRecentItemIds.push(target.id);
-  state.trainingRecentItemIds = state.trainingRecentItemIds.slice(-3);
-  const configuredDirection = els.trainingDirection.value;
-  const direction = configuredDirection === "both"
-    ? (Math.random() < 0.5 ? "roman-char" : "char-roman")
-    : configuredDirection;
+  const choiceEnabled = els.trainingChoiceEnabled.checked;
+  const writeEnabled = els.trainingWriteEnabled.checked;
+  if (!choiceEnabled && !writeEnabled) {
+    els.trainingFeedback.textContent = "Wähle mindestens eine Antwortart aus.";
+    return;
+  }
+  const directions = els.trainingDirection.value === "both"
+    ? ["roman-char", "char-roman"]
+    : [els.trainingDirection.value];
+  const answerModes = [
+    ...(choiceEnabled ? ["choice"] : []),
+    ...(writeEnabled ? ["write"] : [])
+  ];
+  const { item: target, direction, answerMode } = chooseTrainingQuestion(items, directions, answerModes);
   state.trainingItem = target;
   state.trainingDirection = direction;
+  state.trainingAnswerMode = answerMode;
   state.trainingDrawingCompared = false;
   els.trainingPromptLabel.textContent = direction === "roman-char" ? "Welches Zeichen passt zu diesem Laut?" : "Wie lautet dieser Laut?";
   els.trainingPrompt.textContent = direction === "roman-char" ? target.roman : target.char;
@@ -570,17 +659,6 @@ function startAlphabetTraining() {
   els.trainingAnswer.value = "";
   els.trainingAnswer.disabled = false;
   els.trainingWriteForm.querySelector("button[type='submit']").disabled = false;
-  const choiceEnabled = els.trainingChoiceEnabled.checked;
-  const writeEnabled = els.trainingWriteEnabled.checked;
-  if (!choiceEnabled && !writeEnabled) {
-    els.trainingFeedback.textContent = "Wähle mindestens eine Antwortart aus.";
-    return;
-  }
-  let answerMode = choiceEnabled ? "choice" : "write";
-  if (choiceEnabled && writeEnabled) {
-    answerMode = state.trainingQuestionNumber % 2 === 0 ? "choice" : "write";
-    state.trainingQuestionNumber += 1;
-  }
   const choosing = answerMode === "choice";
   const drawing = !choosing && direction === "roman-char";
   els.trainingSession.classList.toggle("training-drawing-active", drawing);
@@ -639,8 +717,6 @@ function beginAlphabetTraining() {
     return;
   }
   els.trainingSetupFeedback.textContent = "";
-  state.trainingRecentItemIds = [];
-  state.trainingQuestionNumber = 0;
   els.trainingSetup.classList.add("hidden");
   els.trainingSession.classList.remove("hidden");
   startAlphabetTraining();

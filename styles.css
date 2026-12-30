@@ -1046,6 +1046,12 @@ body[data-view="lesson"] .app-shell {
   padding-top: clamp(8px, 2vh, 18px);
   padding-bottom: 12px;
 }
+.training-session.training-drawing-active,
+.training-session.training-drawing-active * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
 
 .training-prompt-wrap { width: 100%; }
 .training-prompt-label { color: var(--muted); font-size: clamp(1rem, 3.5vw, 1.25rem); font-weight: 700; }
