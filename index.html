@@ -10,7 +10,7 @@
     <title>Nepali Lernen</title>
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" href="icons/icon.png">
-    <link rel="stylesheet" href="styles.css?v=60">
+    <link rel="stylesheet" href="styles.css?v=62">
   </head>
   <body>
     <div class="app-shell">
@@ -114,15 +114,34 @@
               <p class="eyebrow">Devanagari</p>
               <h2>Alphabet und Zahlen</h2>
             </div>
+          </div>
+          <div class="alphabet-mode-choices">
+            <button class="alphabet-mode-card" data-view="alphabetCards" type="button">
+              <strong>Karteikartenansicht</strong>
+              <span>Zeichen ansehen, umdrehen und anhören</span>
+            </button>
+            <button class="alphabet-mode-card" data-view="alphabetTraining" type="button">
+              <strong>Trainingsansicht</strong>
+              <span>Erkennen, auswählen oder selbst schreiben</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="view" id="alphabetCardsView">
+          <div class="section-heading">
+            <div class="alphabet-card-heading">
+              <button class="training-exit-button" id="exitAlphabetCardsButton" type="button" aria-label="Zur Auswahl">←</button>
+              <div>
+              <p class="eyebrow">Devanagari</p>
+                <h2>Karteikartenansicht</h2>
+              </div>
+            </div>
             <div class="segmented" role="group" aria-label="Zeichengruppe">
               <button class="segment active" data-alphabet-filter="all">Alle</button>
               <button class="segment" data-alphabet-filter="vowel">Vokale</button>
               <button class="segment" data-alphabet-filter="consonant">Konsonanten</button>
               <button class="segment" data-alphabet-filter="number">Zahlen</button>
             </div>
-          </div>
-          <div class="action-row">
-            <button class="primary-button" id="startAlphabetTrainingButton" type="button">Training starten</button>
           </div>
           <div class="flashcard-stage">
             <button class="round-button" id="prevLetterButton" aria-label="Vorheriges Zeichen">‹</button>
@@ -142,8 +161,8 @@
 
         <section class="view" id="alphabetTrainingView">
           <div class="section-heading">
-            <div><p class="eyebrow">Alphabet & Zahlen</p><h2>Erkennungstraining</h2></div>
             <button class="training-exit-button" id="exitAlphabetTrainingButton" type="button" aria-label="Training verlassen">←</button>
+            <div><p class="eyebrow">Alphabet & Zahlen</p><h2>Trainingsansicht</h2></div>
           </div>
           <div class="training-settings" id="trainingSetup">
             <label>Richtung<select id="trainingDirection"><option value="roman-char">Laut → Zeichen</option><option value="char-roman">Zeichen → Laut</option><option value="both">Beide Richtungen</option></select></label>
@@ -318,6 +337,6 @@
     </div>
 
     <script src="content.js?v=57" defer></script>
-    <script src="app.js?v=61" defer></script>
+    <script src="app.js?v=62" defer></script>
   </body>
 </html>

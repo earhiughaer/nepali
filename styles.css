@@ -943,27 +943,54 @@ body[data-view="lesson"] .app-shell {
   gap: 6px;
 }
 
+.alphabet-mode-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  width: min(100%, 760px);
+  margin: clamp(36px, 10vh, 100px) auto 0;
+}
+
+.alphabet-mode-card {
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  min-height: 180px;
+  padding: clamp(18px, 4vw, 30px);
+  border: 1px solid rgba(15, 118, 110, 0.2);
+  border-radius: 12px;
+  background: linear-gradient(140deg, #fff, #eff9f7);
+  color: var(--ink);
+  text-align: left;
+  box-shadow: var(--shadow);
+}
+
+.alphabet-mode-card strong { color: var(--leaf-dark); font-size: clamp(1.25rem, 3.8vw, 1.8rem); }
+.alphabet-mode-card span { color: var(--muted); font-size: 1rem; line-height: 1.4; }
+.alphabet-card-heading { display: flex; align-items: center; gap: 12px; }
+
 .training-settings {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  align-items: end;
-  gap: 10px;
-  max-width: 760px;
-  margin: 8vh auto 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 18px;
+  width: min(100%, 560px);
+  margin: clamp(20px, 5vh, 48px) auto 0;
 }
 
 .training-settings label {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   color: var(--muted);
-  font-size: 0.82rem;
+  font-size: 1.05rem;
   font-weight: 750;
 }
 
 .training-settings select,
 .training-write input {
   width: 100%;
-  min-height: 42px;
+  min-height: 56px;
+  font-size: 1.05rem;
 }
 
 .training-checkbox {
@@ -978,15 +1005,15 @@ body[data-view="lesson"] .app-shell {
 .training-groups {
   min-width: 0;
   margin: 0;
-  padding: 8px 10px;
+  padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--white);
 }
 
-.training-groups legend { padding: 0 4px; color: var(--muted); font-size: 0.82rem; font-weight: 750; }
-.training-groups .training-checkbox { min-height: 34px; padding: 4px; }
-.training-begin { min-height: 48px; }
+.training-groups legend { padding: 0 4px; color: var(--muted); font-size: 1.05rem; font-weight: 750; }
+.training-groups .training-checkbox { min-height: 46px; padding: 5px; font-size: 1.05rem; }
+.training-begin { min-height: 58px; font-size: 1.1rem; }
 .training-exit-button {
   display: inline-grid;
   place-items: center;
@@ -1105,6 +1132,11 @@ body[data-view="alphabetTraining"] #alphabetTrainingView > .section-heading { al
 body[data-view="alphabetTraining"] #alphabetTrainingView > .section-heading { display: flex; }
 body[data-view="alphabetTraining"] #alphabetTrainingView > .section-heading h2 { font-size: 1.25rem; }
 body[data-view="alphabetTraining"] #alphabetTrainingView > .section-heading .eyebrow { font-size: 0.68rem; }
+
+@media (max-width: 600px) {
+  .alphabet-mode-choices { grid-template-columns: 1fr; margin-top: 6vh; }
+  .alphabet-mode-card { min-height: 140px; }
+}
 
 .segment {
   min-height: 38px;

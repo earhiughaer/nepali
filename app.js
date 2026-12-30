@@ -59,7 +59,7 @@ const lessonLetters = [
   ...alphabet.filter((item) => item.type === "vowel")
 ];
 const phaseIntervals = content.phaseIntervals;
-const appVersion = "v61";
+const appVersion = "v62";
 const baseStoreKey = "nepali-pwa-progress-v13";
 const profileListKey = "nepali-pwa-profiles-v1";
 const activeProfileKey = "nepali-pwa-active-profile-v1";
@@ -87,7 +87,7 @@ const letterAudioByChar = {
   "ओ": "alphabet/vowels/10_o_ओ.mp3",
   "औ": "alphabet/vowels/11_au_औ.mp3",
   "अं": "alphabet/vowels/12_am_अं.mp3",
-  "अः": "alphabet/vowels/13_ah_अः.mp3",
+  "अः": "alphabet/vowels/13_ah_अः.mp3?v=62",
   "क": "alphabet/letters/01_ka_क.mp3",
   "ख": "alphabet/letters/02_kha_ख.mp3",
   "ग": "alphabet/letters/03_ga_ग.mp3",
@@ -112,7 +112,7 @@ const letterAudioByChar = {
   "फ": "alphabet/letters/22_pha_फ.mp3",
   "ब": "alphabet/letters/23_ba_ब.mp3",
   "भ": "alphabet/letters/24_bha_भ.mp3",
-  "म": "alphabet/letters/25_ma_म.mp3",
+  "म": "alphabet/letters/25_ma_म.mp3?v=62",
   "य": "alphabet/letters/26_ja_य.mp3",
   "र": "alphabet/letters/27_ra_र.mp3",
   "ल": "alphabet/letters/28_la_ल.mp3",
@@ -250,6 +250,7 @@ const els = {
     phases: $("#phasesView"),
     lesson: $("#lessonView"),
     alphabet: $("#alphabetView"),
+    alphabetCards: $("#alphabetCardsView"),
     alphabetTraining: $("#alphabetTrainingView"),
     drawing: $("#drawingView"),
     words: $("#wordsView"),
@@ -601,7 +602,7 @@ function checkTrainingAnswer(answer) {
   const normalize = (value) => String(value).trim().toLocaleLowerCase().replace(/\s+/g, "");
   const correct = normalize(answer) === normalize(expected);
   recordTrainingResult(correct);
-  if (correct) playTrainingSuccessAudio();
+  if (correct) playAlphabetSuccessAudio(state.trainingItem);
   els.trainingAnswer.disabled = true;
   els.trainingWriteForm.querySelector("button[type='submit']").disabled = true;
   els.trainingFeedback.textContent = correct ? "Richtig!" : `Noch nicht. Richtig ist: ${expected}`;
@@ -657,7 +658,7 @@ function compareTrainingDrawing() {
 
 function gradeTrainingDrawing(correct) {
   recordTrainingResult(correct);
-  if (correct) playTrainingSuccessAudio();
+  if (correct) playAlphabetSuccessAudio(state.trainingItem);
   els.trainingGradeActions.classList.add("hidden");
   els.trainingSelfGrade.classList.add("hidden");
   els.trainingFeedback.textContent = correct ? "Als richtig gewertet." : "Als falsch gewertet.";
@@ -666,10 +667,10 @@ function gradeTrainingDrawing(correct) {
   $("#nextTrainingQuestionButton").classList.remove("hidden");
 }
 
-async function playTrainingSuccessAudio() {
-  const item = state.trainingItem;
+async function playAlphabetSuccessAudio(item) {
+  if (!item) return;
   await playCorrectSound();
-  if (item) await playItem(item);
+  await playItem(item);
 }
 
 function recordTrainingResult(correct) {
@@ -2655,11 +2656,7 @@ async function toggleRecording() {
 }
 
 function bindEvents() {
-  $("#startAlphabetTrainingButton").addEventListener("click", () => {
-    els.trainingSetup.classList.remove("hidden");
-    els.trainingSession.classList.add("hidden");
-    setView("alphabetTraining");
-  });
+  $("#exitAlphabetCardsButton").addEventListener("click", () => setView("alphabet"));
   $("#exitAlphabetTrainingButton").addEventListener("click", exitAlphabetTraining);
   $("#beginAlphabetTrainingButton").addEventListener("click", beginAlphabetTraining);
   $("#nextTrainingQuestionButton").addEventListener("click", startAlphabetTraining);
@@ -2730,7 +2727,9 @@ function bindEvents() {
   els.speakLetterButton.addEventListener("click", () => playItem(currentLetter()));
   els.toggleKnownLetterButton.addEventListener("click", () => {
     const letter = currentLetter();
+    const alreadyKnown = state.knownLetters.has(letter.id);
     toggleSet(state.knownLetters, letter.id);
+    if (!alreadyKnown) playAlphabetSuccessAudio(letter);
     saveProgress();
     renderLetter();
   });
