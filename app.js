@@ -59,7 +59,7 @@ const lessonLetters = [
   ...alphabet.filter((item) => item.type === "vowel")
 ];
 const phaseIntervals = content.phaseIntervals;
-const appVersion = "v56";
+const appVersion = "v58";
 const baseStoreKey = "nepali-pwa-progress-v13";
 const profileListKey = "nepali-pwa-profiles-v1";
 const activeProfileKey = "nepali-pwa-active-profile-v1";
@@ -72,7 +72,8 @@ const lessonUnitGap = 4;
 const firstPracticeMinGap = 4;
 const sameDayReviewDelayMs = 6 * 60 * 60 * 1000;
 const maxNewLessonUnits = 4;
-const correctSoundVolume = 0.12;
+const appAudioVolume = 0.25;
+const correctSoundVolume = 0.03;
 const letterAudioByChar = {
   "अ": "alphabet/vowels/01_a_अ.mp3",
   "आ": "alphabet/vowels/02_aa_आ.mp3",
@@ -206,6 +207,8 @@ const state = {
   wordFilter: "all",
   sentenceFilter: "all",
   letterIndex: 0,
+  trainingItem: null,
+  trainingDirection: "roman-char",
   letterFlipped: false,
   wordIndex: 0,
   wordFlipped: false,
@@ -244,6 +247,7 @@ const els = {
     phases: $("#phasesView"),
     lesson: $("#lessonView"),
     alphabet: $("#alphabetView"),
+    alphabetTraining: $("#alphabetTrainingView"),
     drawing: $("#drawingView"),
     words: $("#wordsView"),
     sentences: $("#sentencesView"),
@@ -320,7 +324,17 @@ const els = {
   recordButton: $("#recordButton"),
   nativePlayback: $("#nativePlayback"),
   recordingPlayback: $("#recordingPlayback"),
-  recordingStatus: $("#recordingStatus")
+  recordingStatus: $("#recordingStatus"),
+  trainingDirection: $("#trainingDirection"),
+  trainingGroup: $("#trainingGroup"),
+  trainingNumbers: $("#trainingNumbers"),
+  trainingAnswerMode: $("#trainingAnswerMode"),
+  trainingPromptLabel: $("#trainingPromptLabel"),
+  trainingPrompt: $("#trainingPrompt"),
+  trainingChoices: $("#trainingChoices"),
+  trainingWriteForm: $("#trainingWriteForm"),
+  trainingAnswer: $("#trainingAnswer"),
+  trainingFeedback: $("#trainingFeedback")
 };
 
 const canvasContext = els.drawingCanvas.getContext("2d", { willReadFrequently: true });
@@ -494,6 +508,61 @@ function filteredAlphabet() {
   const items = alphabetCardItems();
   if (state.alphabetFilter === "all") return items;
   return items.filter((item) => item.type === state.alphabetFilter);
+}
+
+function trainingItems() {
+  const group = els.trainingGroup.value;
+  return alphabetCardItems().filter((item) => {
+    if (item.type === "number") return els.trainingNumbers.checked;
+    return group === "all" || item.type === group;
+  });
+}
+
+function startAlphabetTraining() {
+  const items = trainingItems();
+  if (!items.length) return;
+  const target = items[Math.floor(Math.random() * items.length)];
+  const configuredDirection = els.trainingDirection.value;
+  const direction = configuredDirection === "both"
+    ? (Math.random() < 0.5 ? "roman-char" : "char-roman")
+    : configuredDirection;
+  state.trainingItem = target;
+  state.trainingDirection = direction;
+  els.trainingPromptLabel.textContent = direction === "roman-char" ? "Welches Zeichen passt zu diesem Laut?" : "Wie lautet dieser Laut?";
+  els.trainingPrompt.textContent = direction === "roman-char" ? target.roman : target.char;
+  els.trainingFeedback.textContent = "";
+  els.trainingAnswer.value = "";
+  els.trainingWriteForm.classList.toggle("hidden", els.trainingAnswerMode.value !== "write");
+  els.trainingChoices.classList.toggle("hidden", els.trainingAnswerMode.value !== "choice");
+  els.trainingChoices.innerHTML = "";
+  const answerFor = (item) => direction === "roman-char" ? item.char : item.roman;
+  if (els.trainingAnswerMode.value === "choice") {
+    const distractors = items.filter((item) => item.id !== target.id)
+      .sort(() => Math.random() - 0.5).slice(0, 8);
+    const choices = [...distractors, target].sort(() => Math.random() - 0.5);
+    choices.forEach((item) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "training-choice";
+      button.textContent = answerFor(item);
+      button.addEventListener("click", () => checkTrainingAnswer(answerFor(item)));
+      els.trainingChoices.append(button);
+    });
+  }
+  $("#nextTrainingQuestionButton").disabled = true;
+}
+
+function checkTrainingAnswer(answer) {
+  const target = state.trainingItem;
+  if (!target) return;
+  const expected = state.trainingDirection === "roman-char" ? target.char : target.roman;
+  const normalize = (value) => String(value).trim().toLocaleLowerCase().replace(/\s+/g, "");
+  const correct = normalize(answer) === normalize(expected);
+  els.trainingFeedback.textContent = correct ? "Richtig!" : `Noch nicht. Richtig ist: ${expected}`;
+  els.trainingFeedback.classList.toggle("is-correct", correct);
+  els.trainingFeedback.classList.toggle("is-wrong", !correct);
+  els.trainingChoices.querySelectorAll("button").forEach((button) => { button.disabled = true; });
+  $("#nextTrainingQuestionButton").disabled = false;
 }
 
 function loadProgress() {
@@ -2286,6 +2355,7 @@ async function playItem(item, visible = false) {
 
 async function playItemWithNativeAudio(item, visible) {
   const player = visible ? els.nativePlayback : new Audio();
+  player.volume = appAudioVolume;
   player.src = item.audio;
   player.currentTime = 0;
   if (visible) player.classList.remove("hidden");
@@ -2330,6 +2400,7 @@ async function playLevelUpSound() {
   try {
     const player = state.levelUpSound || new Audio("fanfaren.mp3");
     state.levelUpSound = player;
+    player.volume = appAudioVolume;
     player.pause();
     player.currentTime = 0;
     const finished = new Promise((resolve) => {
@@ -2364,6 +2435,7 @@ function prepareCorrectSound() {
   state.correctSound.load();
   if (!state.levelUpSound) {
     state.levelUpSound = new Audio("fanfaren.mp3");
+    state.levelUpSound.volume = appAudioVolume;
     state.levelUpSound.preload = "auto";
     state.levelUpSound.load();
   }
@@ -2418,6 +2490,7 @@ function speak(text) {
   if (!("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
+  utterance.volume = appAudioVolume;
   const voices = window.speechSynthesis.getVoices();
   const voice = voices.find((item) => item.lang.toLowerCase().startsWith("ne"));
   if (!voice) return;
@@ -2460,6 +2533,21 @@ async function toggleRecording() {
 }
 
 function bindEvents() {
+  $("#startAlphabetTrainingButton").addEventListener("click", () => {
+    setView("alphabetTraining");
+    startAlphabetTraining();
+  });
+  $("#exitAlphabetTrainingButton").addEventListener("click", () => setView("alphabet"));
+  $("#nextTrainingQuestionButton").addEventListener("click", startAlphabetTraining);
+  els.trainingWriteForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    checkTrainingAnswer(els.trainingAnswer.value);
+  });
+  [els.trainingDirection, els.trainingGroup, els.trainingNumbers, els.trainingAnswerMode].forEach((control) => {
+    control.addEventListener("change", () => {
+      if (state.view === "alphabetTraining") startAlphabetTraining();
+    });
+  });
   els.tabs.forEach((tab) => tab.addEventListener("click", () => setView(tab.dataset.view)));
   $$("[data-view]").forEach((button) => {
     button.addEventListener("click", () => setView(button.dataset.view));
@@ -2584,6 +2672,8 @@ function initCards() {
 }
 
 function init() {
+  els.nativePlayback.volume = appAudioVolume;
+  els.recordingPlayback.volume = appAudioVolume;
   loadProfiles();
   loadProgress();
   loadLessonSettings();

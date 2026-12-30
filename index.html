@@ -121,6 +121,9 @@
               <button class="segment" data-alphabet-filter="number">Zahlen</button>
             </div>
           </div>
+          <div class="action-row">
+            <button class="primary-button" id="startAlphabetTrainingButton" type="button">Training starten</button>
+          </div>
           <div class="flashcard-stage">
             <button class="round-button" id="prevLetterButton" aria-label="Vorheriges Zeichen">‹</button>
             <button class="letter-card" id="letterCard" aria-label="Karte umdrehen">
@@ -135,6 +138,27 @@
             <button class="secondary-button" id="toggleKnownLetterButton">Kann ich</button>
           </div>
           <div class="letter-grid" id="letterGrid" aria-label="Alle Zeichen"></div>
+        </section>
+
+        <section class="view" id="alphabetTrainingView">
+          <div class="section-heading">
+            <div><p class="eyebrow">Alphabet & Zahlen</p><h2>Erkennungstraining</h2></div>
+            <button class="secondary-button" id="exitAlphabetTrainingButton" type="button">Zurück</button>
+          </div>
+          <div class="training-settings">
+            <label>Richtung<select id="trainingDirection"><option value="roman-char">Laut → Zeichen</option><option value="char-roman">Zeichen → Laut</option><option value="both">Beide Richtungen</option></select></label>
+            <label>Zeichengruppe<select id="trainingGroup"><option value="all">Vokale und Konsonanten</option><option value="vowel">Nur Vokale</option><option value="consonant">Nur Konsonanten</option></select></label>
+            <label class="training-checkbox"><input id="trainingNumbers" type="checkbox"> Zahlen einbeziehen</label>
+            <label>Antwortart<select id="trainingAnswerMode"><option value="choice">Auswählen (9 Möglichkeiten)</option><option value="write">Selbst schreiben</option></select></label>
+          </div>
+          <div class="training-panel">
+            <p class="training-prompt-label" id="trainingPromptLabel">Welches Zeichen passt?</p>
+            <p class="training-prompt" id="trainingPrompt">Bereit?</p>
+            <div class="training-choices" id="trainingChoices"></div>
+            <form class="training-write hidden" id="trainingWriteForm"><input id="trainingAnswer" autocomplete="off" autocapitalize="none" placeholder="Antwort schreiben"><button class="primary-button" type="submit">Prüfen</button></form>
+            <p class="training-feedback" id="trainingFeedback" aria-live="polite"></p>
+            <button class="primary-button" id="nextTrainingQuestionButton" type="button">Nächste Frage</button>
+          </div>
         </section>
 
         <section class="view" id="drawingView">
@@ -266,7 +290,7 @@
       </main>
     </div>
 
-    <script src="content.js?v=48" defer></script>
-    <script src="app.js?v=48" defer></script>
+    <script src="content.js?v=57" defer></script>
+    <script src="app.js?v=58" defer></script>
   </body>
 </html>
