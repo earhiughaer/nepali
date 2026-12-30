@@ -1086,7 +1086,7 @@ body[data-view="lesson"] .app-shell {
 }
 
 .training-choice:disabled { opacity: 0.65; }
-.training-write { display: flex; gap: 8px; width: min(100%, 460px); margin: 0 auto 14px; }
+.training-write { display: flex; gap: 8px; width: min(88vw, 360px); margin: 0 auto 14px; }
 .training-write input { min-width: 0; font-size: 1.35rem; }
 .training-draw { display: flex; flex-direction: column; align-items: center; width: 100%; }
 .training-canvas-wrap {
@@ -1108,9 +1108,29 @@ body[data-view="lesson"] .app-shell {
 .training-canvas-wrap canvas { display: block; width: 100%; height: 100%; }
 .training-draw-controls,
 .training-grade-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 10px; }
-.training-drawing-feedback { width: min(84vw, 560px); margin-top: 8px; }
 .training-self-grade { margin-top: 10px; font-size: 1.05rem; font-weight: 800; }
-.training-feedback { min-height: 1.6em; margin: 8px 0; font-weight: 800; }
+.training-result-area {
+  display: flex;
+  flex: 0 0 88px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  width: 100%;
+  height: 88px;
+}
+.training-feedback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 40px;
+  min-height: 40px;
+  margin: 0;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.training-next-hidden { visibility: hidden; pointer-events: none; }
 .training-setup-feedback { min-height: 1.2em; color: #b4233d; font-weight: 700; }
 .training-feedback.is-correct { color: var(--leaf-dark); }
 .training-feedback.is-wrong { color: #b4233d; }

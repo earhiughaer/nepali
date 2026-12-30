@@ -59,7 +59,7 @@ const lessonLetters = [
   ...alphabet.filter((item) => item.type === "vowel")
 ];
 const phaseIntervals = content.phaseIntervals;
-const appVersion = "v62";
+const appVersion = "v64";
 const baseStoreKey = "nepali-pwa-progress-v13";
 const profileListKey = "nepali-pwa-profiles-v1";
 const activeProfileKey = "nepali-pwa-active-profile-v1";
@@ -210,6 +210,7 @@ const state = {
   trainingItem: null,
   trainingRecentItemIds: [],
   trainingReviewQueue: [],
+  trainingQuestionNumber: 0,
   trainingDirection: "roman-char",
   trainingDrawingCompared: false,
   letterFlipped: false,
@@ -333,7 +334,8 @@ const els = {
   trainingVowels: $("#trainingVowels"),
   trainingConsonants: $("#trainingConsonants"),
   trainingNumbers: $("#trainingNumbers"),
-  trainingAnswerMode: $("#trainingAnswerMode"),
+  trainingChoiceEnabled: $("#trainingChoiceEnabled"),
+  trainingWriteEnabled: $("#trainingWriteEnabled"),
   trainingSetup: $("#trainingSetup"),
   trainingSetupFeedback: $("#trainingSetupFeedback"),
   trainingSession: $("#trainingSession"),
@@ -348,9 +350,7 @@ const els = {
   trainingTargetOverlay: $("#trainingTargetOverlay"),
   trainingDraw: $("#trainingDraw"),
   trainingSelfGrade: $("#trainingSelfGrade"),
-  trainingGradeActions: $("#trainingGradeActions"),
-  trainingScoreBar: $("#trainingScoreBar"),
-  trainingScoreCopy: $("#trainingScoreCopy")
+  trainingGradeActions: $("#trainingGradeActions")
 };
 
 const canvasContext = els.drawingCanvas.getContext("2d", { willReadFrequently: true });
@@ -568,7 +568,18 @@ function startAlphabetTraining() {
   els.trainingAnswer.value = "";
   els.trainingAnswer.disabled = false;
   els.trainingWriteForm.querySelector("button[type='submit']").disabled = false;
-  const choosing = els.trainingAnswerMode.value === "choice";
+  const choiceEnabled = els.trainingChoiceEnabled.checked;
+  const writeEnabled = els.trainingWriteEnabled.checked;
+  if (!choiceEnabled && !writeEnabled) {
+    els.trainingFeedback.textContent = "Wähle mindestens eine Antwortart aus.";
+    return;
+  }
+  let answerMode = choiceEnabled ? "choice" : "write";
+  if (choiceEnabled && writeEnabled) {
+    answerMode = state.trainingQuestionNumber % 2 === 0 ? "choice" : "write";
+    state.trainingQuestionNumber += 1;
+  }
+  const choosing = answerMode === "choice";
   const drawing = !choosing && direction === "roman-char";
   els.trainingWriteForm.classList.toggle("hidden", choosing || drawing);
   els.trainingDraw.classList.toggle("hidden", !drawing);
@@ -579,7 +590,7 @@ function startAlphabetTraining() {
   clearTrainingCanvas();
   els.trainingChoices.innerHTML = "";
   const answerFor = (item) => direction === "roman-char" ? item.char : item.roman;
-  if (els.trainingAnswerMode.value === "choice") {
+  if (choosing) {
     const distractors = items.filter((item) => item.id !== target.id)
       .sort(() => Math.random() - 0.5).slice(0, 8);
     const choices = [...distractors, target].sort(() => Math.random() - 0.5);
@@ -592,7 +603,7 @@ function startAlphabetTraining() {
       els.trainingChoices.append(button);
     });
   }
-  $("#nextTrainingQuestionButton").classList.add("hidden");
+  setTrainingNextVisible(false);
 }
 
 function checkTrainingAnswer(answer) {
@@ -609,7 +620,7 @@ function checkTrainingAnswer(answer) {
   els.trainingFeedback.classList.toggle("is-correct", correct);
   els.trainingFeedback.classList.toggle("is-wrong", !correct);
   els.trainingChoices.querySelectorAll("button").forEach((button) => { button.disabled = true; });
-  $("#nextTrainingQuestionButton").classList.remove("hidden");
+  setTrainingNextVisible(true);
 }
 
 function beginAlphabetTraining() {
@@ -617,8 +628,13 @@ function beginAlphabetTraining() {
     els.trainingSetupFeedback.textContent = "Wähle mindestens eine Zeichengruppe aus.";
     return;
   }
+  if (!els.trainingChoiceEnabled.checked && !els.trainingWriteEnabled.checked) {
+    els.trainingSetupFeedback.textContent = "Wähle mindestens eine Antwortart aus.";
+    return;
+  }
   els.trainingSetupFeedback.textContent = "";
   state.trainingRecentItemIds = [];
+  state.trainingQuestionNumber = 0;
   els.trainingSetup.classList.add("hidden");
   els.trainingSession.classList.remove("hidden");
   startAlphabetTraining();
@@ -633,27 +649,22 @@ function exitAlphabetTraining() {
 function clearTrainingCanvas() {
   trainingCanvasContext.clearRect(0, 0, els.trainingCanvas.width, els.trainingCanvas.height);
   els.trainingTargetOverlay.classList.add("hidden");
-  els.trainingScoreBar.style.width = "0%";
-  els.trainingScoreCopy.textContent = "Zeichne das Zeichen aus dem Gedächtnis.";
+  els.trainingSelfGrade.classList.add("hidden");
+  els.trainingGradeActions.classList.add("hidden");
+  els.trainingFeedback.textContent = "";
+  els.trainingFeedback.classList.remove("is-correct", "is-wrong");
+  setTrainingNextVisible(false);
   state.trainingDrawingCompared = false;
   $("#compareTrainingDrawingButton").disabled = false;
 }
 
 function compareTrainingDrawing() {
   if (!state.trainingItem) return;
-  const score = drawingSimilarityScore(els.trainingCanvas, trainingCanvasContext, state.trainingItem.char);
-  els.trainingScoreBar.style.width = `${score}%`;
-  els.trainingScoreCopy.textContent = score >= 76
-    ? `${score}% Ähnlichkeit. Direkt nochmal langsam wiederholen.`
-    : score >= 48
-      ? `${score}% Ähnlichkeit. Grundform passt, Details prüfen.`
-      : `${score}% Ähnlichkeit. Nutze die rote Vorlage als Orientierung.`;
   els.trainingTargetOverlay.textContent = state.trainingItem.char;
   els.trainingTargetOverlay.classList.remove("hidden");
   els.trainingSelfGrade.classList.remove("hidden");
   els.trainingGradeActions.classList.remove("hidden");
   state.trainingDrawingCompared = true;
-  $("#compareTrainingDrawingButton").disabled = true;
 }
 
 function gradeTrainingDrawing(correct) {
@@ -664,7 +675,14 @@ function gradeTrainingDrawing(correct) {
   els.trainingFeedback.textContent = correct ? "Als richtig gewertet." : "Als falsch gewertet.";
   els.trainingFeedback.classList.toggle("is-correct", correct);
   els.trainingFeedback.classList.toggle("is-wrong", !correct);
-  $("#nextTrainingQuestionButton").classList.remove("hidden");
+  setTrainingNextVisible(true);
+}
+
+function setTrainingNextVisible(visible) {
+  const button = $("#nextTrainingQuestionButton");
+  button.classList.toggle("training-next-hidden", !visible);
+  button.disabled = !visible;
+  button.setAttribute("aria-hidden", String(!visible));
 }
 
 async function playAlphabetSuccessAudio(item) {
@@ -1017,7 +1035,6 @@ function canvasPoint(event) {
 }
 
 function startDrawing(event) {
-  if (event.currentTarget === els.trainingCanvas && state.trainingDrawingCompared) return;
   event.preventDefault();
   const context = event.currentTarget === els.trainingCanvas ? trainingCanvasContext : canvasContext;
   isDrawing = true;
@@ -1026,7 +1043,7 @@ function startDrawing(event) {
   context.lineCap = "round";
   context.lineJoin = "round";
   context.strokeStyle = "#111827";
-  context.lineWidth = 28;
+  context.lineWidth = event.currentTarget === els.trainingCanvas ? 12 : 28;
   event.currentTarget.setPointerCapture(event.pointerId);
 }
 

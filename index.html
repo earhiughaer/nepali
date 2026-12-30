@@ -10,7 +10,7 @@
     <title>Nepali Lernen</title>
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" href="icons/icon.png">
-    <link rel="stylesheet" href="styles.css?v=62">
+    <link rel="stylesheet" href="styles.css?v=64">
   </head>
   <body>
     <div class="app-shell">
@@ -171,7 +171,10 @@
               <label class="training-checkbox"><input id="trainingConsonants" type="checkbox" checked> Konsonanten</label>
               <label class="training-checkbox"><input id="trainingNumbers" type="checkbox"> Zahlen</label>
             </fieldset>
-            <label>Antwortart<select id="trainingAnswerMode"><option value="choice">Auswählen (9 Möglichkeiten)</option><option value="write">Selbst schreiben</option></select></label>
+            <fieldset class="training-groups training-answer-options"><legend>Antwortart</legend>
+              <label class="training-checkbox"><input id="trainingChoiceEnabled" type="checkbox" checked> Auswählen (9 Möglichkeiten)</label>
+              <label class="training-checkbox"><input id="trainingWriteEnabled" type="checkbox"> Selbst schreiben</label>
+            </fieldset>
             <p class="training-setup-feedback" id="trainingSetupFeedback" aria-live="polite"></p>
             <button class="primary-button training-begin" id="beginAlphabetTrainingButton" type="button">Training starten</button>
           </div>
@@ -188,13 +191,9 @@
                 <canvas id="trainingCanvas" width="640" height="640" aria-label="Nepali-Zeichen zeichnen"></canvas>
                 <div class="canvas-target hidden" id="trainingTargetOverlay"></div>
               </div>
-              <div class="training-drawing-feedback">
-                <div class="score-meter" aria-label="Ähnlichkeit"><span id="trainingScoreBar"></span></div>
-                <p class="score-copy" id="trainingScoreCopy">Zeichne das Zeichen aus dem Gedächtnis.</p>
-              </div>
               <div class="training-draw-controls">
                 <button class="secondary-button" id="clearTrainingCanvasButton" type="button">Löschen</button>
-                <button class="primary-button" id="compareTrainingDrawingButton" type="button">Vergleichen</button>
+                <button class="primary-button" id="compareTrainingDrawingButton" type="button">Lösung anzeigen</button>
               </div>
               <p class="training-self-grade hidden" id="trainingSelfGrade">War dein Zeichen richtig?</p>
               <div class="training-grade-actions hidden" id="trainingGradeActions">
@@ -202,8 +201,10 @@
                 <button class="secondary-button" id="trainingGradeWrongButton" type="button">Nein, falsch</button>
               </div>
             </div>
-            <p class="training-feedback" id="trainingFeedback" aria-live="polite"></p>
-            <button class="primary-button hidden" id="nextTrainingQuestionButton" type="button">Nächste Frage</button>
+            <div class="training-result-area">
+              <p class="training-feedback" id="trainingFeedback" aria-live="polite"></p>
+              <button class="primary-button training-next-hidden" id="nextTrainingQuestionButton" type="button" disabled aria-hidden="true">Nächste Frage</button>
+            </div>
           </div>
         </section>
 
@@ -337,6 +338,6 @@
     </div>
 
     <script src="content.js?v=57" defer></script>
-    <script src="app.js?v=62" defer></script>
+    <script src="app.js?v=64" defer></script>
   </body>
 </html>
