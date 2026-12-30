@@ -59,7 +59,7 @@ const lessonLetters = [
   ...alphabet.filter((item) => item.type === "vowel")
 ];
 const phaseIntervals = content.phaseIntervals;
-const appVersion = "v58";
+const appVersion = "v61";
 const baseStoreKey = "nepali-pwa-progress-v13";
 const profileListKey = "nepali-pwa-profiles-v1";
 const activeProfileKey = "nepali-pwa-active-profile-v1";
@@ -73,7 +73,7 @@ const firstPracticeMinGap = 4;
 const sameDayReviewDelayMs = 6 * 60 * 60 * 1000;
 const maxNewLessonUnits = 4;
 const appAudioVolume = 0.25;
-const correctSoundVolume = 0.03;
+const correctSoundVolume = 0.005;
 const letterAudioByChar = {
   "अ": "alphabet/vowels/01_a_अ.mp3",
   "आ": "alphabet/vowels/02_aa_आ.mp3",
@@ -208,7 +208,10 @@ const state = {
   sentenceFilter: "all",
   letterIndex: 0,
   trainingItem: null,
+  trainingRecentItemIds: [],
+  trainingReviewQueue: [],
   trainingDirection: "roman-char",
+  trainingDrawingCompared: false,
   letterFlipped: false,
   wordIndex: 0,
   wordFlipped: false,
@@ -326,18 +329,31 @@ const els = {
   recordingPlayback: $("#recordingPlayback"),
   recordingStatus: $("#recordingStatus"),
   trainingDirection: $("#trainingDirection"),
-  trainingGroup: $("#trainingGroup"),
+  trainingVowels: $("#trainingVowels"),
+  trainingConsonants: $("#trainingConsonants"),
   trainingNumbers: $("#trainingNumbers"),
   trainingAnswerMode: $("#trainingAnswerMode"),
+  trainingSetup: $("#trainingSetup"),
+  trainingSetupFeedback: $("#trainingSetupFeedback"),
+  trainingSession: $("#trainingSession"),
   trainingPromptLabel: $("#trainingPromptLabel"),
   trainingPrompt: $("#trainingPrompt"),
+  trainingAudioButton: $("#trainingAudioButton"),
   trainingChoices: $("#trainingChoices"),
   trainingWriteForm: $("#trainingWriteForm"),
   trainingAnswer: $("#trainingAnswer"),
-  trainingFeedback: $("#trainingFeedback")
+  trainingFeedback: $("#trainingFeedback"),
+  trainingCanvas: $("#trainingCanvas"),
+  trainingTargetOverlay: $("#trainingTargetOverlay"),
+  trainingDraw: $("#trainingDraw"),
+  trainingSelfGrade: $("#trainingSelfGrade"),
+  trainingGradeActions: $("#trainingGradeActions"),
+  trainingScoreBar: $("#trainingScoreBar"),
+  trainingScoreCopy: $("#trainingScoreCopy")
 };
 
 const canvasContext = els.drawingCanvas.getContext("2d", { willReadFrequently: true });
+const trainingCanvasContext = els.trainingCanvas.getContext("2d", { willReadFrequently: true });
 let isDrawing = false;
 let lastPoint = null;
 let drawingMoved = false;
@@ -511,29 +527,55 @@ function filteredAlphabet() {
 }
 
 function trainingItems() {
-  const group = els.trainingGroup.value;
   return alphabetCardItems().filter((item) => {
     if (item.type === "number") return els.trainingNumbers.checked;
-    return group === "all" || item.type === group;
+    if (item.type === "vowel") return els.trainingVowels.checked;
+    if (item.type === "consonant") return els.trainingConsonants.checked;
+    return false;
   });
 }
 
 function startAlphabetTraining() {
   const items = trainingItems();
-  if (!items.length) return;
-  const target = items[Math.floor(Math.random() * items.length)];
+  if (!items.length) {
+    els.trainingFeedback.textContent = "Wähle mindestens eine Zeichengruppe aus.";
+    els.trainingFeedback.classList.add("is-wrong");
+    return;
+  }
+  const candidates = items.filter((item) => !state.trainingRecentItemIds.includes(item.id));
+  const queuedItemIndex = state.trainingReviewQueue.findIndex((id) => candidates.some((item) => item.id === id));
+  const queuedId = queuedItemIndex >= 0 ? state.trainingReviewQueue.splice(queuedItemIndex, 1)[0] : null;
+  const target = queuedId
+    ? candidates.find((item) => item.id === queuedId)
+    : candidates[Math.floor(Math.random() * candidates.length)];
+  state.trainingRecentItemIds.push(target.id);
+  state.trainingRecentItemIds = state.trainingRecentItemIds.slice(-3);
   const configuredDirection = els.trainingDirection.value;
   const direction = configuredDirection === "both"
     ? (Math.random() < 0.5 ? "roman-char" : "char-roman")
     : configuredDirection;
   state.trainingItem = target;
   state.trainingDirection = direction;
+  state.trainingDrawingCompared = false;
   els.trainingPromptLabel.textContent = direction === "roman-char" ? "Welches Zeichen passt zu diesem Laut?" : "Wie lautet dieser Laut?";
   els.trainingPrompt.textContent = direction === "roman-char" ? target.roman : target.char;
+  els.trainingPrompt.classList.toggle("training-prompt-roman", direction === "char-roman");
+  els.trainingAudioButton.innerHTML = audioIcon();
+  els.trainingAudioButton.disabled = !target.audio;
   els.trainingFeedback.textContent = "";
+  els.trainingFeedback.classList.remove("is-correct", "is-wrong");
   els.trainingAnswer.value = "";
-  els.trainingWriteForm.classList.toggle("hidden", els.trainingAnswerMode.value !== "write");
-  els.trainingChoices.classList.toggle("hidden", els.trainingAnswerMode.value !== "choice");
+  els.trainingAnswer.disabled = false;
+  els.trainingWriteForm.querySelector("button[type='submit']").disabled = false;
+  const choosing = els.trainingAnswerMode.value === "choice";
+  const drawing = !choosing && direction === "roman-char";
+  els.trainingWriteForm.classList.toggle("hidden", choosing || drawing);
+  els.trainingDraw.classList.toggle("hidden", !drawing);
+  els.trainingChoices.classList.toggle("hidden", !choosing);
+  els.trainingGradeActions.classList.add("hidden");
+  els.trainingSelfGrade.classList.add("hidden");
+  els.trainingTargetOverlay.classList.add("hidden");
+  clearTrainingCanvas();
   els.trainingChoices.innerHTML = "";
   const answerFor = (item) => direction === "roman-char" ? item.char : item.roman;
   if (els.trainingAnswerMode.value === "choice") {
@@ -549,7 +591,7 @@ function startAlphabetTraining() {
       els.trainingChoices.append(button);
     });
   }
-  $("#nextTrainingQuestionButton").disabled = true;
+  $("#nextTrainingQuestionButton").classList.add("hidden");
 }
 
 function checkTrainingAnswer(answer) {
@@ -558,11 +600,86 @@ function checkTrainingAnswer(answer) {
   const expected = state.trainingDirection === "roman-char" ? target.char : target.roman;
   const normalize = (value) => String(value).trim().toLocaleLowerCase().replace(/\s+/g, "");
   const correct = normalize(answer) === normalize(expected);
+  recordTrainingResult(correct);
+  if (correct) playTrainingSuccessAudio();
+  els.trainingAnswer.disabled = true;
+  els.trainingWriteForm.querySelector("button[type='submit']").disabled = true;
   els.trainingFeedback.textContent = correct ? "Richtig!" : `Noch nicht. Richtig ist: ${expected}`;
   els.trainingFeedback.classList.toggle("is-correct", correct);
   els.trainingFeedback.classList.toggle("is-wrong", !correct);
   els.trainingChoices.querySelectorAll("button").forEach((button) => { button.disabled = true; });
-  $("#nextTrainingQuestionButton").disabled = false;
+  $("#nextTrainingQuestionButton").classList.remove("hidden");
+}
+
+function beginAlphabetTraining() {
+  if (!trainingItems().length) {
+    els.trainingSetupFeedback.textContent = "Wähle mindestens eine Zeichengruppe aus.";
+    return;
+  }
+  els.trainingSetupFeedback.textContent = "";
+  state.trainingRecentItemIds = [];
+  els.trainingSetup.classList.add("hidden");
+  els.trainingSession.classList.remove("hidden");
+  startAlphabetTraining();
+}
+
+function exitAlphabetTraining() {
+  els.trainingSession.classList.add("hidden");
+  els.trainingSetup.classList.remove("hidden");
+  setView("alphabet");
+}
+
+function clearTrainingCanvas() {
+  trainingCanvasContext.clearRect(0, 0, els.trainingCanvas.width, els.trainingCanvas.height);
+  els.trainingTargetOverlay.classList.add("hidden");
+  els.trainingScoreBar.style.width = "0%";
+  els.trainingScoreCopy.textContent = "Zeichne das Zeichen aus dem Gedächtnis.";
+  state.trainingDrawingCompared = false;
+  $("#compareTrainingDrawingButton").disabled = false;
+}
+
+function compareTrainingDrawing() {
+  if (!state.trainingItem) return;
+  const score = drawingSimilarityScore(els.trainingCanvas, trainingCanvasContext, state.trainingItem.char);
+  els.trainingScoreBar.style.width = `${score}%`;
+  els.trainingScoreCopy.textContent = score >= 76
+    ? `${score}% Ähnlichkeit. Direkt nochmal langsam wiederholen.`
+    : score >= 48
+      ? `${score}% Ähnlichkeit. Grundform passt, Details prüfen.`
+      : `${score}% Ähnlichkeit. Nutze die rote Vorlage als Orientierung.`;
+  els.trainingTargetOverlay.textContent = state.trainingItem.char;
+  els.trainingTargetOverlay.classList.remove("hidden");
+  els.trainingSelfGrade.classList.remove("hidden");
+  els.trainingGradeActions.classList.remove("hidden");
+  state.trainingDrawingCompared = true;
+  $("#compareTrainingDrawingButton").disabled = true;
+}
+
+function gradeTrainingDrawing(correct) {
+  recordTrainingResult(correct);
+  if (correct) playTrainingSuccessAudio();
+  els.trainingGradeActions.classList.add("hidden");
+  els.trainingSelfGrade.classList.add("hidden");
+  els.trainingFeedback.textContent = correct ? "Als richtig gewertet." : "Als falsch gewertet.";
+  els.trainingFeedback.classList.toggle("is-correct", correct);
+  els.trainingFeedback.classList.toggle("is-wrong", !correct);
+  $("#nextTrainingQuestionButton").classList.remove("hidden");
+}
+
+async function playTrainingSuccessAudio() {
+  const item = state.trainingItem;
+  await playCorrectSound();
+  if (item) await playItem(item);
+}
+
+function recordTrainingResult(correct) {
+  if (!state.trainingItem) return;
+  const itemId = state.trainingItem.id;
+  if (correct) {
+    state.trainingReviewQueue = state.trainingReviewQueue.filter((id) => id !== itemId);
+  } else if (!state.trainingReviewQueue.includes(itemId)) {
+    state.trainingReviewQueue.push(itemId);
+  }
 }
 
 function loadProgress() {
@@ -890,44 +1007,49 @@ function clearCanvas() {
 }
 
 function canvasPoint(event) {
-  const rect = els.drawingCanvas.getBoundingClientRect();
+  const rect = event.currentTarget.getBoundingClientRect();
+  const canvas = event.currentTarget;
   return {
-    x: (event.clientX - rect.left) * (els.drawingCanvas.width / rect.width),
-    y: (event.clientY - rect.top) * (els.drawingCanvas.height / rect.height)
+    x: (event.clientX - rect.left) * (canvas.width / rect.width),
+    y: (event.clientY - rect.top) * (canvas.height / rect.height)
   };
 }
 
 function startDrawing(event) {
+  if (event.currentTarget === els.trainingCanvas && state.trainingDrawingCompared) return;
   event.preventDefault();
+  const context = event.currentTarget === els.trainingCanvas ? trainingCanvasContext : canvasContext;
   isDrawing = true;
   lastPoint = canvasPoint(event);
   drawingMoved = false;
-  canvasContext.lineCap = "round";
-  canvasContext.lineJoin = "round";
-  canvasContext.strokeStyle = "#111827";
-  canvasContext.lineWidth = 28;
-  els.drawingCanvas.setPointerCapture(event.pointerId);
+  context.lineCap = "round";
+  context.lineJoin = "round";
+  context.strokeStyle = "#111827";
+  context.lineWidth = 28;
+  event.currentTarget.setPointerCapture(event.pointerId);
 }
 
 function draw(event) {
   if (!isDrawing || !lastPoint) return;
   event.preventDefault();
+  const context = event.currentTarget === els.trainingCanvas ? trainingCanvasContext : canvasContext;
   const point = canvasPoint(event);
   drawingMoved = true;
-  canvasContext.beginPath();
-  canvasContext.moveTo(lastPoint.x, lastPoint.y);
-  canvasContext.lineTo(point.x, point.y);
-  canvasContext.stroke();
+  context.beginPath();
+  context.moveTo(lastPoint.x, lastPoint.y);
+  context.lineTo(point.x, point.y);
+  context.stroke();
   lastPoint = point;
 }
 
 function stopDrawing(event) {
   if (event) event.preventDefault();
+  const context = event?.currentTarget === els.trainingCanvas ? trainingCanvasContext : canvasContext;
   if (isDrawing && lastPoint && !drawingMoved) {
-    canvasContext.beginPath();
-    canvasContext.arc(lastPoint.x, lastPoint.y, canvasContext.lineWidth / 2, 0, Math.PI * 2);
-    canvasContext.fillStyle = canvasContext.strokeStyle;
-    canvasContext.fill();
+    context.beginPath();
+    context.arc(lastPoint.x, lastPoint.y, context.lineWidth / 2, 0, Math.PI * 2);
+    context.fillStyle = context.strokeStyle;
+    context.fill();
   }
   isDrawing = false;
   lastPoint = null;
@@ -2534,19 +2656,28 @@ async function toggleRecording() {
 
 function bindEvents() {
   $("#startAlphabetTrainingButton").addEventListener("click", () => {
+    els.trainingSetup.classList.remove("hidden");
+    els.trainingSession.classList.add("hidden");
     setView("alphabetTraining");
-    startAlphabetTraining();
   });
-  $("#exitAlphabetTrainingButton").addEventListener("click", () => setView("alphabet"));
+  $("#exitAlphabetTrainingButton").addEventListener("click", exitAlphabetTraining);
+  $("#beginAlphabetTrainingButton").addEventListener("click", beginAlphabetTraining);
   $("#nextTrainingQuestionButton").addEventListener("click", startAlphabetTraining);
+  els.trainingAudioButton.addEventListener("click", () => {
+    if (state.trainingItem) playItem(state.trainingItem);
+  });
+  $("#compareTrainingDrawingButton").addEventListener("click", compareTrainingDrawing);
+  $("#clearTrainingCanvasButton").addEventListener("click", clearTrainingCanvas);
+  $("#trainingGradeCorrectButton").addEventListener("click", () => gradeTrainingDrawing(true));
+  $("#trainingGradeWrongButton").addEventListener("click", () => gradeTrainingDrawing(false));
+  els.trainingCanvas.addEventListener("pointerdown", startDrawing);
+  els.trainingCanvas.addEventListener("pointermove", draw);
+  els.trainingCanvas.addEventListener("pointerup", stopDrawing);
+  els.trainingCanvas.addEventListener("pointercancel", stopDrawing);
+  els.trainingCanvas.addEventListener("contextmenu", (event) => event.preventDefault());
   els.trainingWriteForm.addEventListener("submit", (event) => {
     event.preventDefault();
     checkTrainingAnswer(els.trainingAnswer.value);
-  });
-  [els.trainingDirection, els.trainingGroup, els.trainingNumbers, els.trainingAnswerMode].forEach((control) => {
-    control.addEventListener("change", () => {
-      if (state.view === "alphabetTraining") startAlphabetTraining();
-    });
   });
   els.tabs.forEach((tab) => tab.addEventListener("click", () => setView(tab.dataset.view)));
   $$("[data-view]").forEach((button) => {

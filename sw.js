@@ -1,11 +1,11 @@
-const cacheName = "nepali-pwa-v58";
+const cacheName = "nepali-pwa-v61";
 const runtimeCacheName = "nepali-pwa-runtime-v33";
 const assets = [
   ".",
   "index.html",
-  "styles.css?v=57",
+  "styles.css?v=60",
   "content.js?v=57",
-  "app.js?v=58",
+  "app.js?v=61",
   "bling.mp3",
   "fanfaren.mp3",
   "manifest.webmanifest",

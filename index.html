@@ -10,7 +10,7 @@
     <title>Nepali Lernen</title>
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" href="icons/icon.png">
-    <link rel="stylesheet" href="styles.css?v=45">
+    <link rel="stylesheet" href="styles.css?v=60">
   </head>
   <body>
     <div class="app-shell">
@@ -70,7 +70,7 @@
             </button>
             <button class="home-card" data-view="alphabet" type="button">
               <strong>Alphabet & Zahlen</strong>
-              <span>Karten manuell ansehen</span>
+              <span>Zeichen entdecken und trainieren</span>
             </button>
           </div>
           <p class="home-version" id="appVersionLabel">Version</p>
@@ -143,21 +143,48 @@
         <section class="view" id="alphabetTrainingView">
           <div class="section-heading">
             <div><p class="eyebrow">Alphabet & Zahlen</p><h2>Erkennungstraining</h2></div>
-            <button class="secondary-button" id="exitAlphabetTrainingButton" type="button">Zurück</button>
+            <button class="training-exit-button" id="exitAlphabetTrainingButton" type="button" aria-label="Training verlassen">←</button>
           </div>
-          <div class="training-settings">
+          <div class="training-settings" id="trainingSetup">
             <label>Richtung<select id="trainingDirection"><option value="roman-char">Laut → Zeichen</option><option value="char-roman">Zeichen → Laut</option><option value="both">Beide Richtungen</option></select></label>
-            <label>Zeichengruppe<select id="trainingGroup"><option value="all">Vokale und Konsonanten</option><option value="vowel">Nur Vokale</option><option value="consonant">Nur Konsonanten</option></select></label>
-            <label class="training-checkbox"><input id="trainingNumbers" type="checkbox"> Zahlen einbeziehen</label>
+            <fieldset class="training-groups"><legend>Zeichengruppe</legend>
+              <label class="training-checkbox"><input id="trainingVowels" type="checkbox" checked> Vokale</label>
+              <label class="training-checkbox"><input id="trainingConsonants" type="checkbox" checked> Konsonanten</label>
+              <label class="training-checkbox"><input id="trainingNumbers" type="checkbox"> Zahlen</label>
+            </fieldset>
             <label>Antwortart<select id="trainingAnswerMode"><option value="choice">Auswählen (9 Möglichkeiten)</option><option value="write">Selbst schreiben</option></select></label>
+            <p class="training-setup-feedback" id="trainingSetupFeedback" aria-live="polite"></p>
+            <button class="primary-button training-begin" id="beginAlphabetTrainingButton" type="button">Training starten</button>
           </div>
-          <div class="training-panel">
-            <p class="training-prompt-label" id="trainingPromptLabel">Welches Zeichen passt?</p>
-            <p class="training-prompt" id="trainingPrompt">Bereit?</p>
+          <div class="training-session hidden" id="trainingSession">
+            <div class="training-prompt-wrap">
+              <p class="training-prompt-label" id="trainingPromptLabel">Welches Zeichen passt zu diesem Laut?</p>
+              <p class="training-prompt" id="trainingPrompt"></p>
+              <button class="secondary-button training-audio-button" id="trainingAudioButton" type="button" aria-label="Laut anhören"></button>
+            </div>
             <div class="training-choices" id="trainingChoices"></div>
-            <form class="training-write hidden" id="trainingWriteForm"><input id="trainingAnswer" autocomplete="off" autocapitalize="none" placeholder="Antwort schreiben"><button class="primary-button" type="submit">Prüfen</button></form>
+            <form class="training-write hidden" id="trainingWriteForm"><input id="trainingAnswer" autocomplete="off" autocapitalize="none" placeholder="Laut schreiben"><button class="primary-button" type="submit">Prüfen</button></form>
+            <div class="training-draw hidden" id="trainingDraw">
+              <div class="training-canvas-wrap">
+                <canvas id="trainingCanvas" width="640" height="640" aria-label="Nepali-Zeichen zeichnen"></canvas>
+                <div class="canvas-target hidden" id="trainingTargetOverlay"></div>
+              </div>
+              <div class="training-drawing-feedback">
+                <div class="score-meter" aria-label="Ähnlichkeit"><span id="trainingScoreBar"></span></div>
+                <p class="score-copy" id="trainingScoreCopy">Zeichne das Zeichen aus dem Gedächtnis.</p>
+              </div>
+              <div class="training-draw-controls">
+                <button class="secondary-button" id="clearTrainingCanvasButton" type="button">Löschen</button>
+                <button class="primary-button" id="compareTrainingDrawingButton" type="button">Vergleichen</button>
+              </div>
+              <p class="training-self-grade hidden" id="trainingSelfGrade">War dein Zeichen richtig?</p>
+              <div class="training-grade-actions hidden" id="trainingGradeActions">
+                <button class="primary-button" id="trainingGradeCorrectButton" type="button">Ja, richtig</button>
+                <button class="secondary-button" id="trainingGradeWrongButton" type="button">Nein, falsch</button>
+              </div>
+            </div>
             <p class="training-feedback" id="trainingFeedback" aria-live="polite"></p>
-            <button class="primary-button" id="nextTrainingQuestionButton" type="button">Nächste Frage</button>
+            <button class="primary-button hidden" id="nextTrainingQuestionButton" type="button">Nächste Frage</button>
           </div>
         </section>
 
@@ -291,6 +318,6 @@
     </div>
 
     <script src="content.js?v=57" defer></script>
-    <script src="app.js?v=58" defer></script>
+    <script src="app.js?v=61" defer></script>
   </body>
 </html>
