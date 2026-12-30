@@ -59,7 +59,7 @@ const lessonLetters = [
   ...alphabet.filter((item) => item.type === "vowel")
 ];
 const phaseIntervals = content.phaseIntervals;
-const appVersion = "v64";
+const appVersion = "v65";
 const baseStoreKey = "nepali-pwa-progress-v13";
 const profileListKey = "nepali-pwa-profiles-v1";
 const activeProfileKey = "nepali-pwa-active-profile-v1";
@@ -346,6 +346,7 @@ const els = {
   trainingWriteForm: $("#trainingWriteForm"),
   trainingAnswer: $("#trainingAnswer"),
   trainingFeedback: $("#trainingFeedback"),
+  trainingChoiceClarification: $("#trainingChoiceClarification"),
   trainingCanvas: $("#trainingCanvas"),
   trainingTargetOverlay: $("#trainingTargetOverlay"),
   trainingDraw: $("#trainingDraw"),
@@ -564,6 +565,7 @@ function startAlphabetTraining() {
   els.trainingAudioButton.innerHTML = audioIcon();
   els.trainingAudioButton.disabled = !target.audio;
   els.trainingFeedback.textContent = "";
+  els.trainingChoiceClarification.textContent = "";
   els.trainingFeedback.classList.remove("is-correct", "is-wrong");
   els.trainingAnswer.value = "";
   els.trainingAnswer.disabled = false;
@@ -581,6 +583,7 @@ function startAlphabetTraining() {
   }
   const choosing = answerMode === "choice";
   const drawing = !choosing && direction === "roman-char";
+  els.trainingSession.classList.toggle("training-drawing-active", drawing);
   els.trainingWriteForm.classList.toggle("hidden", choosing || drawing);
   els.trainingDraw.classList.toggle("hidden", !drawing);
   els.trainingChoices.classList.toggle("hidden", !choosing);
@@ -599,14 +602,14 @@ function startAlphabetTraining() {
       button.type = "button";
       button.className = "training-choice";
       button.textContent = answerFor(item);
-      button.addEventListener("click", () => checkTrainingAnswer(answerFor(item)));
+      button.addEventListener("click", () => checkTrainingAnswer(answerFor(item), item));
       els.trainingChoices.append(button);
     });
   }
   setTrainingNextVisible(false);
 }
 
-function checkTrainingAnswer(answer) {
+function checkTrainingAnswer(answer, selectedItem = null) {
   const target = state.trainingItem;
   if (!target) return;
   const expected = state.trainingDirection === "roman-char" ? target.char : target.roman;
@@ -617,6 +620,9 @@ function checkTrainingAnswer(answer) {
   els.trainingAnswer.disabled = true;
   els.trainingWriteForm.querySelector("button[type='submit']").disabled = true;
   els.trainingFeedback.textContent = correct ? "Richtig!" : `Noch nicht. Richtig ist: ${expected}`;
+  els.trainingChoiceClarification.textContent = !correct && selectedItem && state.trainingDirection === "roman-char"
+    ? `${selectedItem.char} steht für „${selectedItem.roman}“.`
+    : "";
   els.trainingFeedback.classList.toggle("is-correct", correct);
   els.trainingFeedback.classList.toggle("is-wrong", !correct);
   els.trainingChoices.querySelectorAll("button").forEach((button) => { button.disabled = true; });
@@ -652,6 +658,7 @@ function clearTrainingCanvas() {
   els.trainingSelfGrade.classList.add("hidden");
   els.trainingGradeActions.classList.add("hidden");
   els.trainingFeedback.textContent = "";
+  els.trainingChoiceClarification.textContent = "";
   els.trainingFeedback.classList.remove("is-correct", "is-wrong");
   setTrainingNextVisible(false);
   state.trainingDrawingCompared = false;
