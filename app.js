@@ -70,7 +70,7 @@ const lessonLetters = [
   ...alphabet.filter((item) => item.type === "vowel")
 ];
 const phaseIntervals = content.phaseIntervals;
-const appVersion = "v79";
+const appVersion = "v82";
 const baseStoreKey = "nepali-pwa-progress-v13";
 const profileListKey = "nepali-pwa-profiles-v1";
 const activeProfileKey = "nepali-pwa-active-profile-v1";
@@ -239,6 +239,8 @@ const state = {
   trainingAnswerMode: "choice",
   trainingGlyphStyle: "standard",
   trainingDrawingCompared: false,
+  trainingQuestionResolved: false,
+  trainingAudioGeneration: 0,
   letterFlipped: false,
   wordIndex: 0,
   wordFlipped: false,
@@ -708,6 +710,7 @@ function startAlphabetTraining() {
     els.trainingFeedback.textContent = "Wähle mindestens eine Antwortart aus.";
     return;
   }
+  state.trainingAudioGeneration += 1;
   const directions = els.trainingDirection.value === "both"
     ? ["roman-char", "char-roman"]
     : [els.trainingDirection.value];
@@ -721,6 +724,7 @@ function startAlphabetTraining() {
   state.trainingAnswerMode = answerMode;
   state.trainingGlyphStyle = glyphStyle;
   state.trainingDrawingCompared = false;
+  state.trainingQuestionResolved = false;
   const promptLabel = direction === "roman-char" ? "Welches Zeichen passt zu diesem Laut?" : "Wie lautet dieser Laut?";
   const usesNumberVariant = trainingGlyphStyles(target).length > 1;
   els.trainingPromptLabel.textContent = usesNumberVariant
@@ -742,6 +746,7 @@ function startAlphabetTraining() {
   els.trainingWriteForm.classList.toggle("hidden", choosing || drawing);
   els.trainingDraw.classList.toggle("hidden", !drawing);
   els.trainingChoices.classList.toggle("hidden", !choosing);
+  if (!choosing && !drawing) els.trainingAnswer.focus({ preventScroll: true });
   els.trainingGradeActions.classList.add("hidden");
   els.trainingSelfGrade.classList.add("hidden");
   els.trainingTargetOverlay.classList.add("hidden");
@@ -770,8 +775,8 @@ function checkTrainingAnswer(answer, selectedItem = null) {
   const expected = state.trainingDirection === "roman-char" ? target.char : target.roman;
   const normalize = (value) => String(value).trim().toLocaleLowerCase().replace(/\s+/g, "");
   const correct = normalize(answer) === normalize(expected);
+  state.trainingQuestionResolved = true;
   recordTrainingResult(correct);
-  if (correct) playAlphabetSuccessAudio(state.trainingItem);
   els.trainingAnswer.disabled = true;
   els.trainingWriteForm.querySelector("button[type='submit']").disabled = true;
   els.trainingFeedback.textContent = correct ? "Richtig!" : `Noch nicht. Richtig ist: ${expected}`;
@@ -781,7 +786,8 @@ function checkTrainingAnswer(answer, selectedItem = null) {
   els.trainingFeedback.classList.toggle("is-correct", correct);
   els.trainingFeedback.classList.toggle("is-wrong", !correct);
   els.trainingChoices.querySelectorAll("button").forEach((button) => { button.disabled = true; });
-  setTrainingNextVisible(true);
+  setTrainingNextVisible(false);
+  playTrainingResultAudio(target, correct);
 }
 
 function beginAlphabetTraining() {
@@ -800,6 +806,9 @@ function beginAlphabetTraining() {
 }
 
 function exitAlphabetTraining() {
+  state.trainingAudioGeneration += 1;
+  stopActiveAudio();
+  state.correctSound?.pause();
   els.trainingSession.classList.add("hidden");
   els.trainingSetup.classList.remove("hidden");
   setView("alphabet");
@@ -830,13 +839,15 @@ function compareTrainingDrawing() {
 
 function gradeTrainingDrawing(correct) {
   recordTrainingResult(correct);
-  if (correct) playAlphabetSuccessAudio(state.trainingItem);
+  const target = state.trainingItem;
+  state.trainingQuestionResolved = true;
   els.trainingGradeActions.classList.add("hidden");
   els.trainingSelfGrade.classList.add("hidden");
   els.trainingFeedback.textContent = correct ? "Als richtig gewertet." : "Als falsch gewertet.";
   els.trainingFeedback.classList.toggle("is-correct", correct);
   els.trainingFeedback.classList.toggle("is-wrong", !correct);
-  setTrainingNextVisible(true);
+  setTrainingNextVisible(false);
+  playTrainingResultAudio(target, correct);
 }
 
 function setTrainingNextVisible(visible) {
@@ -846,10 +857,50 @@ function setTrainingNextVisible(visible) {
   button.setAttribute("aria-hidden", String(!visible));
 }
 
+async function playTrainingResultAudio(item, correct) {
+  if (!item) return;
+  const generation = ++state.trainingAudioGeneration;
+  const isCurrent = () => generation === state.trainingAudioGeneration
+    && document.body.dataset.view === "alphabetTraining"
+    && state.trainingItem === item;
+  els.trainingAudioButton.disabled = true;
+  if (correct) {
+    await playCorrectSound();
+    await waitForAudioEnd(state.correctSound);
+    if (!isCurrent()) return;
+  }
+  await playItem(item);
+  await waitForAudioEnd(state.activeAudio);
+  if (!isCurrent()) return;
+  await new Promise((resolve) => window.setTimeout(resolve, 500));
+  if (isCurrent()) {
+    els.trainingAudioButton.disabled = !item.audio;
+    setTrainingNextVisible(true);
+  }
+}
+
 async function playAlphabetSuccessAudio(item) {
   if (!item) return;
   await playCorrectSound();
   await playItem(item);
+}
+
+function waitForAudioEnd(player) {
+  if (!player || player.ended || player.paused) return Promise.resolve();
+  return new Promise((resolve) => {
+    let timeoutId;
+    const finish = () => {
+      window.clearTimeout(timeoutId);
+      player.removeEventListener("ended", finish);
+      player.removeEventListener("error", finish);
+      player.removeEventListener("pause", finish);
+      resolve();
+    };
+    timeoutId = window.setTimeout(finish, 12000);
+    player.addEventListener("ended", finish, { once: true });
+    player.addEventListener("error", finish, { once: true });
+    player.addEventListener("pause", finish, { once: true });
+  });
 }
 
 function recordTrainingResult(correct) {
@@ -2889,14 +2940,17 @@ function renderSoundButton() {
 
 function toggleSound() {
   state.soundEnabled = !state.soundEnabled;
-  if (!state.soundEnabled && state.activeAudio) {
-    try {
-      if (typeof state.activeAudio.stop === "function") state.activeAudio.stop();
-      else state.activeAudio.pause();
-    } catch {
-      // Die Quelle kann zwischenzeitlich bereits beendet sein.
+  if (!state.soundEnabled) {
+    state.correctSound?.pause();
+    if (state.activeAudio) {
+      try {
+        if (typeof state.activeAudio.stop === "function") state.activeAudio.stop();
+        else state.activeAudio.pause();
+      } catch {
+        // Die Quelle kann zwischenzeitlich bereits beendet sein.
+      }
+      state.activeAudio = null;
     }
-    state.activeAudio = null;
   }
   saveSoundSetting();
   renderSoundButton();
@@ -2992,7 +3046,13 @@ function bindEvents() {
   $("#beginAlphabetTrainingButton").addEventListener("click", beginAlphabetTraining);
   $("#nextTrainingQuestionButton").addEventListener("click", startAlphabetTraining);
   els.trainingAudioButton.addEventListener("click", () => {
-    if (state.trainingItem) playItem(state.trainingItem);
+    if (!state.trainingItem) return;
+    if (state.trainingQuestionResolved) {
+      setTrainingNextVisible(false);
+      playTrainingResultAudio(state.trainingItem, false);
+    } else {
+      playItem(state.trainingItem);
+    }
   });
   $("#compareTrainingDrawingButton").addEventListener("click", compareTrainingDrawing);
   $("#clearTrainingCanvasButton").addEventListener("click", clearTrainingCanvas);

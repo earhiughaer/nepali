@@ -1208,7 +1208,7 @@ body[data-view="lesson"] .app-shell {
 .training-prompt-wrap { width: 100%; }
 .training-prompt-label { color: var(--muted); font-size: clamp(1rem, 3.5vw, 1.25rem); font-weight: 700; }
 .training-prompt {
-  margin: 8px 0 clamp(12px, 3vh, 24px);
+  margin: 8px 0 2px;
   color: var(--ink);
   font-size: clamp(3rem, 12vw, 6rem);
   font-family: Georgia, "Noto Serif Devanagari", "Kohinoor Devanagari", serif;
@@ -1226,7 +1226,7 @@ body[data-view="lesson"] .app-shell {
   place-items: center;
   min-width: 46px;
   min-height: 46px;
-  margin: -4px 0 8px;
+  margin: 0 0 18px;
 }
 .training-audio-button:disabled { opacity: 0.45; cursor: default; }
 
