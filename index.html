@@ -10,7 +10,7 @@
     <title>Nepali Lernen</title>
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" href="icons/icon.png">
-    <link rel="stylesheet" href="styles.css?v=72">
+    <link rel="stylesheet" href="styles.css?v=74">
   </head>
   <body>
     <div class="app-shell">
@@ -197,11 +197,12 @@
             <div><p class="eyebrow">Alphabet & Zahlen</p><h2>Trainingsansicht</h2></div>
           </div>
           <div class="training-settings" id="trainingSetup">
-            <label>Richtung<select id="trainingDirection"><option value="roman-char">Laut → Zeichen</option><option value="char-roman">Zeichen → Laut</option><option value="both">Beide Richtungen</option></select></label>
+            <label>Richtung<select id="trainingDirection"><option value="both" selected>Beide Richtungen</option><option value="roman-char">Laut → Zeichen</option><option value="char-roman">Zeichen → Laut</option></select></label>
             <fieldset class="training-groups"><legend>Zeichengruppe</legend>
               <label class="training-checkbox"><input id="trainingVowels" type="checkbox" checked> Vokale</label>
+              <label class="training-checkbox"><input id="trainingConsonants" type="checkbox" checked> Konsonanten</label>
               <details class="training-consonant-picker">
-                <summary>Konsonanten <span id="trainingConsonantGroupCount">8/8 ausgewählt</span></summary>
+                <summary>Gruppen auswählen <span id="trainingConsonantGroupCount">8/8 ausgewählt</span></summary>
                 <div class="training-consonant-options">
                   <label class="training-checkbox"><input type="checkbox" data-training-consonant-group="velar" checked> Kehl-/Velarlaute <span>क ख ग घ ङ</span></label>
                   <label class="training-checkbox"><input type="checkbox" data-training-consonant-group="palatal" checked> Gaumenlaute <span>च छ ज झ ञ</span></label>
@@ -213,11 +214,11 @@
                   <label class="training-checkbox"><input type="checkbox" data-training-consonant-group="conjuncts" checked> Verbundzeichen <span>क्ष त्र ज्ञ</span></label>
                 </div>
               </details>
-              <label class="training-checkbox"><input id="trainingNumbers" type="checkbox"> Zahlen</label>
+              <label class="training-checkbox"><input id="trainingNumbers" type="checkbox" checked> Zahlen</label>
             </fieldset>
             <fieldset class="training-groups training-answer-options"><legend>Antwortart</legend>
               <label class="training-checkbox"><input id="trainingChoiceEnabled" type="checkbox" checked> Auswählen (bis zu 9 Möglichkeiten)</label>
-              <label class="training-checkbox"><input id="trainingWriteEnabled" type="checkbox"> Selbst schreiben</label>
+              <label class="training-checkbox"><input id="trainingWriteEnabled" type="checkbox" checked> Selbst schreiben</label>
             </fieldset>
             <p class="training-setup-feedback" id="trainingSetupFeedback" aria-live="polite"></p>
             <button class="primary-button training-begin" id="beginAlphabetTrainingButton" type="button">Training starten</button>
@@ -383,6 +384,6 @@
     </div>
 
     <script src="content.js?v=57" defer></script>
-    <script src="app.js?v=72" defer></script>
+    <script src="app.js?v=74" defer></script>
   </body>
 </html>

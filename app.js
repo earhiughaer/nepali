@@ -70,7 +70,7 @@ const lessonLetters = [
   ...alphabet.filter((item) => item.type === "vowel")
 ];
 const phaseIntervals = content.phaseIntervals;
-const appVersion = "v72";
+const appVersion = "v74";
 const baseStoreKey = "nepali-pwa-progress-v13";
 const profileListKey = "nepali-pwa-profiles-v1";
 const activeProfileKey = "nepali-pwa-active-profile-v1";
@@ -363,6 +363,7 @@ const els = {
   recordingStatus: $("#recordingStatus"),
   trainingDirection: $("#trainingDirection"),
   trainingVowels: $("#trainingVowels"),
+  trainingConsonants: $("#trainingConsonants"),
   trainingNumbers: $("#trainingNumbers"),
   trainingChoiceEnabled: $("#trainingChoiceEnabled"),
   trainingWriteEnabled: $("#trainingWriteEnabled"),
@@ -576,6 +577,8 @@ function trainingItems() {
 function updateConsonantGroupCount() {
   const checkboxes = [...document.querySelectorAll("[data-training-consonant-group]")];
   const selectedCount = checkboxes.filter((input) => input.checked).length;
+  els.trainingConsonants.checked = selectedCount === checkboxes.length;
+  els.trainingConsonants.indeterminate = selectedCount > 0 && selectedCount < checkboxes.length;
   $("#trainingConsonantGroupCount").textContent = `${selectedCount}/${checkboxes.length} ausgewählt`;
 }
 
@@ -2949,6 +2952,12 @@ async function toggleRecording() {
 }
 
 function bindEvents() {
+  els.trainingConsonants.addEventListener("change", () => {
+    document.querySelectorAll("[data-training-consonant-group]").forEach((input) => {
+      input.checked = els.trainingConsonants.checked;
+    });
+    updateConsonantGroupCount();
+  });
   document.querySelectorAll("[data-training-consonant-group]").forEach((input) => {
     input.addEventListener("change", updateConsonantGroupCount);
   });
