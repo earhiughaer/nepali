@@ -50,6 +50,17 @@ const alphabet = [
   { id: "gya", char: "ज्ञ", roman: "gya", type: "consonant", sound: "gya" }
 ];
 
+const consonantGroupItemIds = {
+  velar: ["ka", "kha", "ga", "gha", "nga"],
+  palatal: ["cha", "chha", "ja", "jha", "nya"],
+  retroflex: ["tta", "ttha", "dda", "ddha", "nna"],
+  dental: ["ta", "tha", "da", "dha", "na"],
+  labial: ["pa", "pha", "ba", "bha", "ma"],
+  semivowels: ["ya", "ra", "la", "wa"],
+  sibilants: ["sha", "ssa", "sa", "ha"],
+  conjuncts: ["ksha", "tra", "gya"]
+};
+
 const content = window.NEPALI_CONTENT;
 const words = content.words;
 const excludedSentenceIds = new Set(["hello", "thank_you"]);
@@ -59,7 +70,7 @@ const lessonLetters = [
   ...alphabet.filter((item) => item.type === "vowel")
 ];
 const phaseIntervals = content.phaseIntervals;
-const appVersion = "v70";
+const appVersion = "v72";
 const baseStoreKey = "nepali-pwa-progress-v13";
 const profileListKey = "nepali-pwa-profiles-v1";
 const activeProfileKey = "nepali-pwa-active-profile-v1";
@@ -352,7 +363,6 @@ const els = {
   recordingStatus: $("#recordingStatus"),
   trainingDirection: $("#trainingDirection"),
   trainingVowels: $("#trainingVowels"),
-  trainingConsonants: $("#trainingConsonants"),
   trainingNumbers: $("#trainingNumbers"),
   trainingChoiceEnabled: $("#trainingChoiceEnabled"),
   trainingWriteEnabled: $("#trainingWriteEnabled"),
@@ -549,12 +559,24 @@ function filteredAlphabet() {
 }
 
 function trainingItems() {
+  const selectedConsonantGroups = new Set(
+    [...document.querySelectorAll("[data-training-consonant-group]:checked")]
+      .map((input) => input.dataset.trainingConsonantGroup)
+  );
   return alphabetCardItems().filter((item) => {
     if (item.type === "number") return els.trainingNumbers.checked;
     if (item.type === "vowel") return els.trainingVowels.checked;
-    if (item.type === "consonant") return els.trainingConsonants.checked;
+    if (item.type === "consonant") {
+      return Object.entries(consonantGroupItemIds).some(([group, ids]) => selectedConsonantGroups.has(group) && ids.includes(item.id));
+    }
     return false;
   });
+}
+
+function updateConsonantGroupCount() {
+  const checkboxes = [...document.querySelectorAll("[data-training-consonant-group]")];
+  const selectedCount = checkboxes.filter((input) => input.checked).length;
+  $("#trainingConsonantGroupCount").textContent = `${selectedCount}/${checkboxes.length} ausgewählt`;
 }
 
 function trainingGlyphStyles(item) {
@@ -2927,6 +2949,10 @@ async function toggleRecording() {
 }
 
 function bindEvents() {
+  document.querySelectorAll("[data-training-consonant-group]").forEach((input) => {
+    input.addEventListener("change", updateConsonantGroupCount);
+  });
+  updateConsonantGroupCount();
   $("#exitAlphabetCardsButton").addEventListener("click", () => setView("alphabet"));
   $("#exitAlphabetTrainingButton").addEventListener("click", exitAlphabetTraining);
   $("#beginAlphabetTrainingButton").addEventListener("click", beginAlphabetTraining);

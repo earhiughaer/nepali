@@ -1110,6 +1110,42 @@ body[data-view="lesson"] .app-shell {
 
 .training-groups legend { padding: 0 4px; color: var(--muted); font-size: 1.05rem; font-weight: 750; }
 .training-groups .training-checkbox { min-height: 46px; padding: 5px; font-size: 1.05rem; }
+.training-consonant-picker {
+  border-top: 1px solid var(--line);
+  margin-top: 4px;
+  padding-top: 8px;
+}
+.training-consonant-picker summary {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  padding: 5px;
+  color: var(--ink);
+  font-size: 1.08rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.training-consonant-picker summary span {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+.training-consonant-options {
+  display: grid;
+  gap: 2px;
+  padding: 2px 0 4px 10px;
+}
+.training-consonant-options .training-checkbox {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+.training-consonant-options .training-checkbox span {
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-family: "Annapurna SIL Nepal", "Kohinoor Devanagari", serif;
+}
 .training-begin { min-height: 58px; font-size: 1.1rem; }
 .training-exit-button {
   display: inline-grid;

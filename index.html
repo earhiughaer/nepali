@@ -10,7 +10,7 @@
     <title>Nepali Lernen</title>
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" href="icons/icon.png">
-    <link rel="stylesheet" href="styles.css?v=70">
+    <link rel="stylesheet" href="styles.css?v=72">
   </head>
   <body>
     <div class="app-shell">
@@ -200,11 +200,23 @@
             <label>Richtung<select id="trainingDirection"><option value="roman-char">Laut → Zeichen</option><option value="char-roman">Zeichen → Laut</option><option value="both">Beide Richtungen</option></select></label>
             <fieldset class="training-groups"><legend>Zeichengruppe</legend>
               <label class="training-checkbox"><input id="trainingVowels" type="checkbox" checked> Vokale</label>
-              <label class="training-checkbox"><input id="trainingConsonants" type="checkbox" checked> Konsonanten</label>
+              <details class="training-consonant-picker">
+                <summary>Konsonanten <span id="trainingConsonantGroupCount">8/8 ausgewählt</span></summary>
+                <div class="training-consonant-options">
+                  <label class="training-checkbox"><input type="checkbox" data-training-consonant-group="velar" checked> Kehl-/Velarlaute <span>क ख ग घ ङ</span></label>
+                  <label class="training-checkbox"><input type="checkbox" data-training-consonant-group="palatal" checked> Gaumenlaute <span>च छ ज झ ञ</span></label>
+                  <label class="training-checkbox"><input type="checkbox" data-training-consonant-group="retroflex" checked> Retroflexe Laute <span>ट ठ ड ढ ण</span></label>
+                  <label class="training-checkbox"><input type="checkbox" data-training-consonant-group="dental" checked> Zahnlaute <span>त थ द ध न</span></label>
+                  <label class="training-checkbox"><input type="checkbox" data-training-consonant-group="labial" checked> Lippenlaute <span>प फ ब भ म</span></label>
+                  <label class="training-checkbox"><input type="checkbox" data-training-consonant-group="semivowels" checked> Halbvokale <span>य र ल व</span></label>
+                  <label class="training-checkbox"><input type="checkbox" data-training-consonant-group="sibilants" checked> Zischlaute und ह <span>श ष स ह</span></label>
+                  <label class="training-checkbox"><input type="checkbox" data-training-consonant-group="conjuncts" checked> Verbundzeichen <span>क्ष त्र ज्ञ</span></label>
+                </div>
+              </details>
               <label class="training-checkbox"><input id="trainingNumbers" type="checkbox"> Zahlen</label>
             </fieldset>
             <fieldset class="training-groups training-answer-options"><legend>Antwortart</legend>
-              <label class="training-checkbox"><input id="trainingChoiceEnabled" type="checkbox" checked> Auswählen (9 Möglichkeiten)</label>
+              <label class="training-checkbox"><input id="trainingChoiceEnabled" type="checkbox" checked> Auswählen (bis zu 9 Möglichkeiten)</label>
               <label class="training-checkbox"><input id="trainingWriteEnabled" type="checkbox"> Selbst schreiben</label>
             </fieldset>
             <p class="training-setup-feedback" id="trainingSetupFeedback" aria-live="polite"></p>
@@ -371,6 +383,6 @@
     </div>
 
     <script src="content.js?v=57" defer></script>
-    <script src="app.js?v=70" defer></script>
+    <script src="app.js?v=72" defer></script>
   </body>
 </html>
