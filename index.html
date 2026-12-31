@@ -10,7 +10,7 @@
     <title>Nepali Lernen</title>
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" href="icons/icon.png">
-    <link rel="stylesheet" href="styles.css?v=66">
+    <link rel="stylesheet" href="styles.css?v=67">
   </head>
   <body>
     <div class="app-shell">
@@ -97,6 +97,38 @@
               <button class="lesson-back-button" id="lessonBackButton" type="button" aria-label="Zur vorherigen Übung">‹</button>
               <span id="lessonPathMeta">Stufe 1</span>
               <button class="sound-circle-button" id="lessonSoundButton" type="button" aria-label="Ton an"></button>
+            </div>
+            <div class="lesson-setup hidden" id="lessonSetup">
+              <p class="eyebrow">Übung vorbereiten</p>
+              <h2>Welche Übungsformate möchtest du verwenden?</h2>
+              <p class="lesson-setup-hint">Du kannst mehrere Formate kombinieren. Hören oder Erinnern richtet sich bei Mehrfachauswahl nach dem Lernstand.</p>
+              <div class="lesson-format-groups">
+                <fieldset class="lesson-format-group">
+                  <legend>Buchstaben</legend>
+                  <label><input type="checkbox" data-lesson-format="letterRecognize"> Zeichen auswählen</label>
+                  <label><input type="checkbox" data-lesson-format="letterWrite"> Zeichen schreiben</label>
+                </fieldset>
+                <fieldset class="lesson-format-group">
+                  <legend>Wörter</legend>
+                  <label><input type="checkbox" data-lesson-format="wordRecognize"> Wort auswählen</label>
+                  <label><input type="checkbox" data-lesson-format="wordListen"> Wort hören und zuordnen</label>
+                  <label><input type="checkbox" data-lesson-format="wordRecall"> Wort erinnern</label>
+                  <label><input type="checkbox" data-lesson-format="wordRomanWrite"> Nepali-Wort in lateinischer Umschrift schreiben</label>
+                </fieldset>
+                <fieldset class="lesson-format-group">
+                  <legend>Zahlen</legend>
+                  <label><input type="checkbox" data-lesson-format="numberWrite"> Zahl auf Nepali schreiben</label>
+                </fieldset>
+                <fieldset class="lesson-format-group">
+                  <legend>Sätze</legend>
+                  <label><input type="checkbox" data-lesson-format="sentenceMeaning"> Bedeutung auswählen</label>
+                  <label><input type="checkbox" data-lesson-format="sentenceBuild"> Satz übersetzen</label>
+                  <label><input type="checkbox" data-lesson-format="sentenceListen"> Satz hören und zuordnen</label>
+                  <label><input type="checkbox" data-lesson-format="sentenceRecall"> Satz erinnern</label>
+                </fieldset>
+              </div>
+              <p class="lesson-setup-feedback" id="lessonSetupFeedback" aria-live="polite"></p>
+              <button class="primary-button lesson-start-button" id="lessonStartButton" type="button">Übung starten</button>
             </div>
             <h2 class="lesson-current-title" id="lessonPathTitle">Üben</h2>
             <div class="lesson-progress" aria-label="Übungsfortschritt">
@@ -339,6 +371,6 @@
     </div>
 
     <script src="content.js?v=57" defer></script>
-    <script src="app.js?v=66" defer></script>
+    <script src="app.js?v=67" defer></script>
   </body>
 </html>

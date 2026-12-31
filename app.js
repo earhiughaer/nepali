@@ -59,13 +59,14 @@ const lessonLetters = [
   ...alphabet.filter((item) => item.type === "vowel")
 ];
 const phaseIntervals = content.phaseIntervals;
-const appVersion = "v66";
+const appVersion = "v67";
 const baseStoreKey = "nepali-pwa-progress-v13";
 const profileListKey = "nepali-pwa-profiles-v1";
 const activeProfileKey = "nepali-pwa-active-profile-v1";
 const defaultProfileId = "martin";
 let storeKey = baseStoreKey;
 const lessonRomanKey = "nepali-pwa-lesson-roman-v3";
+const lessonFormatsKey = "nepali-pwa-lesson-formats-v1";
 const soundKey = "nepali-pwa-sound-v1";
 const legacyStoreKey = "nepali-pwa-progress-v1";
 const lessonUnitGap = 4;
@@ -152,6 +153,19 @@ const lessonRomanDefaults = {
   sentenceListen: false,
   sentenceRecall: true
 };
+const lessonFormatDefaults = {
+  letterRecognize: true,
+  letterWrite: true,
+  wordRecognize: true,
+  wordListen: true,
+  wordRecall: true,
+  wordRomanWrite: true,
+  numberWrite: true,
+  sentenceMeaning: true,
+  sentenceBuild: true,
+  sentenceListen: true,
+  sentenceRecall: true
+};
 const lessonTypeLabels = {
   teachWord: "Neues Wort",
   teachSentence: "Neuer Satz",
@@ -161,6 +175,7 @@ const lessonTypeLabels = {
   wordRecognize: "Wort wählen",
   wordListen: "Wort hören",
   wordRecall: "Wort erinnern",
+  wordRomanWrite: "Lautschrift schreiben",
   wordWrite: "Zahl schreiben",
   sentenceMeaning: "Satz verstehen",
   sentenceBuild: "Satz übersetzen",
@@ -211,6 +226,7 @@ const state = {
   trainingReviewQueue: [],
   trainingDirection: "roman-char",
   trainingAnswerMode: "choice",
+  trainingGlyphStyle: "standard",
   trainingDrawingCompared: false,
   letterFlipped: false,
   wordIndex: 0,
@@ -230,11 +246,13 @@ const state = {
   levelUpSound: null,
   soundEnabled: true,
   lessonRoman: { ...lessonRomanDefaults },
+  lessonFormats: { ...lessonFormatDefaults },
   lesson: {
     index: 0,
     steps: [],
     selected: [],
     checked: false,
+    typedAnswer: "",
     results: {},
     evaluated: false
   }
@@ -263,6 +281,9 @@ const els = {
   profileSelect: $("#profileSelect"),
   addProfileButton: $("#addProfileButton"),
   lessonExitButton: $("#lessonExitButton"),
+  lessonSetup: $("#lessonSetup"),
+  lessonSetupFeedback: $("#lessonSetupFeedback"),
+  lessonStartButton: $("#lessonStartButton"),
   lessonBackButton: $("#lessonBackButton"),
   lessonSoundButton: $("#lessonSoundButton"),
   lessonPathTitle: $("#lessonPathTitle"),
@@ -536,6 +557,17 @@ function trainingItems() {
   });
 }
 
+function trainingGlyphStyles(item) {
+  return item.type === "number" && ["१", "५", "८"].some((digit) => item.char.includes(digit))
+    ? ["standard", "nepali"]
+    : ["standard"];
+}
+
+function trainingCharacterMarkup(item, glyphStyle = "standard") {
+  const language = item.type !== "number" || glyphStyle === "nepali" ? "ne" : "hi";
+  return `<span lang="${language}" class="training-glyph">${item.char}</span>`;
+}
+
 function trainingScheduleKey() {
   return `nepali-pwa-training-schedule-v1:${state.profileId}`;
 }
@@ -564,12 +596,13 @@ function saveTrainingSchedule(schedule) {
 
 function chooseTrainingQuestion(items, directions, answerModes) {
   const schedule = loadTrainingSchedule();
-  const options = items.flatMap((item) => directions.flatMap((direction) => answerModes.map((answerMode) => ({
+  const options = items.flatMap((item) => directions.flatMap((direction) => answerModes.flatMap((answerMode) => trainingGlyphStyles(item).map((glyphStyle) => ({
     item,
     direction,
     answerMode,
-    key: `${item.id}|${direction}|${answerMode}`
-  }))));
+    glyphStyle,
+    key: `${item.id}|${direction}|${answerMode}|${glyphStyle}`
+  })))));
   // Halte Zeichen mindestens drei andere Fragen auseinander, wenn genug Auswahl da ist.
   const notRecent = options.filter((option) => !schedule.recentItemIds.includes(option.item.id));
   const eligibleOptions = notRecent.length ? notRecent : options;
@@ -643,13 +676,18 @@ function startAlphabetTraining() {
     ...(choiceEnabled ? ["choice"] : []),
     ...(writeEnabled ? ["write"] : [])
   ];
-  const { item: target, direction, answerMode } = chooseTrainingQuestion(items, directions, answerModes);
+  const { item: target, direction, answerMode, glyphStyle } = chooseTrainingQuestion(items, directions, answerModes);
   state.trainingItem = target;
   state.trainingDirection = direction;
   state.trainingAnswerMode = answerMode;
+  state.trainingGlyphStyle = glyphStyle;
   state.trainingDrawingCompared = false;
-  els.trainingPromptLabel.textContent = direction === "roman-char" ? "Welches Zeichen passt zu diesem Laut?" : "Wie lautet dieser Laut?";
-  els.trainingPrompt.textContent = direction === "roman-char" ? target.roman : target.char;
+  const promptLabel = direction === "roman-char" ? "Welches Zeichen passt zu diesem Laut?" : "Wie lautet dieser Laut?";
+  const usesNumberVariant = trainingGlyphStyles(target).length > 1;
+  els.trainingPromptLabel.textContent = usesNumberVariant
+    ? `${promptLabel} · ${glyphStyle === "nepali" ? "Nepali-Schreibform" : "übliche Schreibform"}`
+    : promptLabel;
+  els.trainingPrompt.innerHTML = direction === "roman-char" ? target.roman : trainingCharacterMarkup(target, glyphStyle);
   els.trainingPrompt.classList.toggle("training-prompt-roman", direction === "char-roman");
   els.trainingAudioButton.innerHTML = audioIcon();
   els.trainingAudioButton.disabled = !target.audio;
@@ -679,7 +717,7 @@ function startAlphabetTraining() {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "training-choice";
-      button.textContent = answerFor(item);
+      button.innerHTML = direction === "roman-char" ? trainingCharacterMarkup(item, glyphStyle) : item.roman;
       button.addEventListener("click", () => checkTrainingAnswer(answerFor(item), item));
       els.trainingChoices.append(button);
     });
@@ -698,8 +736,8 @@ function checkTrainingAnswer(answer, selectedItem = null) {
   els.trainingAnswer.disabled = true;
   els.trainingWriteForm.querySelector("button[type='submit']").disabled = true;
   els.trainingFeedback.textContent = correct ? "Richtig!" : `Noch nicht. Richtig ist: ${expected}`;
-  els.trainingChoiceClarification.textContent = !correct && selectedItem && state.trainingDirection === "roman-char"
-    ? `${selectedItem.char} steht für „${selectedItem.roman}“.`
+  els.trainingChoiceClarification.innerHTML = !correct && selectedItem && state.trainingDirection === "roman-char"
+    ? `${trainingCharacterMarkup(selectedItem, state.trainingGlyphStyle)} steht für „${selectedItem.roman}“.`
     : "";
   els.trainingFeedback.classList.toggle("is-correct", correct);
   els.trainingFeedback.classList.toggle("is-wrong", !correct);
@@ -743,7 +781,7 @@ function clearTrainingCanvas() {
 
 function compareTrainingDrawing() {
   if (!state.trainingItem) return;
-  els.trainingTargetOverlay.textContent = state.trainingItem.char;
+  els.trainingTargetOverlay.innerHTML = trainingCharacterMarkup(state.trainingItem, state.trainingGlyphStyle);
   els.trainingTargetOverlay.classList.remove("hidden");
   els.trainingSelfGrade.classList.remove("hidden");
   els.trainingGradeActions.classList.remove("hidden");
@@ -845,6 +883,12 @@ function loadLessonSettings() {
     localStorage.removeItem(lessonRomanKey);
   }
   try {
+    const savedFormats = JSON.parse(localStorage.getItem(lessonFormatsKey));
+    if (savedFormats) state.lessonFormats = { ...lessonFormatDefaults, ...savedFormats };
+  } catch {
+    localStorage.removeItem(lessonFormatsKey);
+  }
+  try {
     const savedSound = localStorage.getItem(soundKey);
     if (savedSound !== null) state.soundEnabled = savedSound === "true";
   } catch {
@@ -854,6 +898,7 @@ function loadLessonSettings() {
 
 function saveLessonSettings() {
   localStorage.setItem(lessonRomanKey, JSON.stringify(state.lessonRoman));
+  localStorage.setItem(lessonFormatsKey, JSON.stringify(state.lessonFormats));
 }
 
 function saveSoundSetting() {
@@ -868,9 +913,7 @@ function setView(view) {
     button.classList.toggle("active", button.dataset.view === view && button.classList.contains("home-card"));
   });
   Object.entries(els.views).forEach(([key, el]) => el.classList.toggle("active", key === view));
-  if (view === "lesson" && !state.lesson.steps.length) {
-    startLesson();
-  }
+  if (view === "lesson" && !state.lesson.steps.length) showLessonSetup();
   if (view === "home" || view === "phases") {
     renderProgress();
     renderHomePhaseList();
@@ -1380,10 +1423,49 @@ function startLesson() {
     steps,
     selected: [],
     checked: false,
+    typedAnswer: "",
     results: {},
     evaluated: false
   };
   renderLesson();
+}
+
+function showLessonSetup() {
+  els.lessonSetup.classList.remove("hidden");
+  els.lessonSetupFeedback.textContent = "";
+  els.lessonPathTitle.classList.add("hidden");
+  $(".lesson-progress").classList.add("hidden");
+  els.lessonStage.classList.add("hidden");
+  els.lessonFeedback.classList.add("hidden");
+  els.lessonContinueButton.classList.add("hidden");
+  $(".lesson-shell").classList.add("is-setup");
+  els.lessonPathMeta.textContent = "Formate auswählen";
+  els.lessonBackButton.classList.add("hidden");
+  $$('[data-lesson-format]').forEach((input) => {
+    input.checked = state.lessonFormats[input.dataset.lessonFormat] !== false;
+  });
+}
+
+function startLessonFromSetup() {
+  const selected = {};
+  $$('[data-lesson-format]').forEach((input) => {
+    selected[input.dataset.lessonFormat] = input.checked;
+  });
+  if (!Object.values(selected).some(Boolean)) {
+    els.lessonSetupFeedback.textContent = "Wähle mindestens ein Übungsformat aus.";
+    return;
+  }
+  state.lessonFormats = { ...lessonFormatDefaults, ...selected };
+  saveLessonSettings();
+  els.lessonSetup.classList.add("hidden");
+  $(".lesson-shell").classList.remove("is-setup");
+  els.lessonPathTitle.classList.remove("hidden");
+  $(".lesson-progress").classList.remove("hidden");
+  els.lessonStage.classList.remove("hidden");
+  els.lessonFeedback.classList.add("hidden");
+  els.lessonContinueButton.classList.remove("hidden");
+  els.lessonBackButton.classList.remove("hidden");
+  startLesson();
 }
 
 function buildLessonSteps() {
@@ -1404,40 +1486,59 @@ function lessonUnitQueue(unit) {
   const phase = ensureCard(unit.kind, unit.item).phase;
   const hadTrouble = ensureCard(unit.kind, unit.item).wrong > 0;
   if (unit.kind === "letter") {
-    steps.push(lessonStep("letterRecognize", "letter", unit.item, "erkennen"));
-    if (!unit.isNew || phase >= 2 || hadTrouble) steps.push(lessonStep("letterWrite", "letter", unit.item, "schreiben"));
+    if (state.lessonFormats.letterRecognize) steps.push(lessonStep("letterRecognize", "letter", unit.item, "erkennen"));
+    if (state.lessonFormats.letterWrite) steps.push(lessonStep("letterWrite", "letter", unit.item, "schreiben"));
   }
   if (unit.kind === "word") {
-    steps.push(lessonStep("wordRecognize", "word", unit.item, "zuordnen"));
-    if (!unit.isNew || phase >= 2 || hadTrouble) {
-      steps.push(phase >= 3 && !hadTrouble
-        ? lessonStep("wordRecall", "word", unit.item, "erinnern")
-        : lessonStep("wordListen", "word", unit.item, "hoeren"));
+    if (state.lessonFormats.wordRecognize) steps.push(lessonStep("wordRecognize", "word", unit.item, "zuordnen"));
+    const wordFollowup = preferredLessonFormat(
+      phase >= 3 && !hadTrouble ? "wordRecall" : "wordListen",
+      ["wordListen", "wordRecall"]
+    );
+    if (wordFollowup) {
+      steps.push(lessonStep(wordFollowup, "word", unit.item, wordFollowup === "wordRecall" ? "erinnern" : "hoeren"));
     }
-    if (unit.item.category === "Zahlen" && (!unit.isNew || phase >= 2 || hadTrouble)) {
+    if (unit.item.category === "Zahlen" && state.lessonFormats.numberWrite) {
       steps.push(lessonStep("wordWrite", "word", unit.item, "schreiben"));
+    } else if (unit.item.category !== "Zahlen" && state.lessonFormats.wordRomanWrite) {
+      steps.push(lessonStep("wordRomanWrite", "word", unit.item, "lateinschrift"));
     }
   }
   if (unit.kind === "sentence") {
-    steps.push(lessonStep("sentenceMeaning", "sentence", unit.item, "bedeutung"));
-    if (!unit.isNew || phase >= 2 || hadTrouble) {
-      steps.push(phase >= 4 && !hadTrouble
-        ? lessonStep("sentenceRecall", "sentence", unit.item, "erinnern")
-        : phase >= 3 || hadTrouble
-        ? lessonStep("sentenceListen", "sentence", unit.item, "hoeren")
-        : lessonStep("sentenceBuild", "sentence", unit.item, "bauen"));
+    if (state.lessonFormats.sentenceMeaning) steps.push(lessonStep("sentenceMeaning", "sentence", unit.item, "bedeutung"));
+    const preferred = phase >= 4 && !hadTrouble ? "sentenceRecall" : phase >= 3 || hadTrouble ? "sentenceListen" : "sentenceBuild";
+    const sentenceFollowup = preferredLessonFormat(preferred, ["sentenceBuild", "sentenceListen", "sentenceRecall"]);
+    if (sentenceFollowup) {
+      const skills = { sentenceBuild: "bauen", sentenceListen: "hoeren", sentenceRecall: "erinnern" };
+      steps.push(lessonStep(sentenceFollowup, "sentence", unit.item, skills[sentenceFollowup]));
     }
   }
   return steps;
 }
 
+function preferredLessonFormat(preferred, candidates) {
+  if (state.lessonFormats[preferred]) return preferred;
+  return candidates.find((candidate) => state.lessonFormats[candidate]) || null;
+}
+
 function pickLessonUnits() {
   const normalWords = words.filter((item) => item.category !== "Zahlen");
   const numberWords = words.filter((item) => item.category === "Zahlen");
+  const letterEnabled = state.lessonFormats.letterRecognize || state.lessonFormats.letterWrite;
+  const numbersEnabled = state.lessonFormats.wordRecognize || state.lessonFormats.wordListen || state.lessonFormats.wordRecall || state.lessonFormats.numberWrite;
+  const wordEnabled = state.lessonFormats.wordRecognize || state.lessonFormats.wordListen || state.lessonFormats.wordRecall || state.lessonFormats.wordRomanWrite;
+  const sentenceEnabled = state.lessonFormats.sentenceMeaning || state.lessonFormats.sentenceBuild || state.lessonFormats.sentenceListen || state.lessonFormats.sentenceRecall;
+  const scriptUnits = letterEnabled && numbersEnabled
+    ? pickScriptLessonGroup(numberWords)
+    : letterEnabled
+    ? pickLessonGroup("letter", lessonLetters, 4)
+    : numbersEnabled
+    ? pickLessonGroup("word", numberWords, 4)
+    : [];
   return uniqueLessonUnits([
-    ...pickLessonGroup("word", normalWords, 4),
-    ...pickLessonGroup("sentence", sentences, 4),
-    ...pickScriptLessonGroup(numberWords)
+    ...scriptUnits,
+    ...(wordEnabled ? pickLessonGroup("word", normalWords, 4) : []),
+    ...(sentenceEnabled ? pickLessonGroup("sentence", sentences, 4) : [])
   ]);
 }
 
@@ -1663,6 +1764,13 @@ function unitKey(kind, item) {
 }
 
 function renderLesson() {
+  els.lessonSetup.classList.add("hidden");
+  $(".lesson-shell").classList.remove("is-setup");
+  els.lessonPathTitle.classList.remove("hidden");
+  $(".lesson-progress").classList.remove("hidden");
+  els.lessonStage.classList.remove("hidden");
+  els.lessonContinueButton.classList.remove("hidden");
+  els.lessonBackButton.classList.remove("hidden");
   const step = state.lesson.steps[state.lesson.index];
   const total = Math.max(1, state.lesson.steps.length);
   els.lessonProgressBar.style.width = `${Math.round((state.lesson.index / total) * 100)}%`;
@@ -1695,6 +1803,7 @@ function renderLesson() {
   if (step.type === "teachWord") renderTeachWordStep(step);
   if (step.type === "wordRecognize") renderWordRecognizeStep(step);
   if (step.type === "wordWrite") renderWordWriteStep(step);
+  if (step.type === "wordRomanWrite") renderWordRomanWriteStep(step);
   if (step.type === "wordRecall") renderRecallStep(step);
   if (step.type === "wordListen") renderListenStep(step);
   if (step.type === "teachSentence") renderTeachSentenceStep(step);
@@ -1720,6 +1829,7 @@ function lessonTitle(step) {
     teachWord: "Neues Wort",
     wordRecognize: "Wähle die richtige Antwort",
     wordWrite: "Schreibe die Zahl auf Nepali",
+    wordRomanWrite: "Schreibe die Lautschrift",
     wordRecall: "Wie heißt das Wort auf Nepali?",
     wordListen: "Was hast du gehört?",
     teachSentence: "Neuer Satz",
@@ -1788,7 +1898,7 @@ function shouldShowRoman(step) {
 }
 
 function canToggleRoman(step) {
-  return !["teachLetter", "letterRecognize", "letterWrite", "wordWrite", "sentenceMeaning"].includes(step.type);
+  return !["teachLetter", "letterRecognize", "letterWrite", "wordWrite", "wordRomanWrite", "sentenceMeaning"].includes(step.type);
 }
 
 function romanLine(item, step) {
@@ -1995,6 +2105,38 @@ function renderWordRecognizeStep(step) {
   `;
   bindLessonOptions();
   bindLessonAudio(step.item, null);
+}
+
+function renderWordRomanWriteStep(step) {
+  els.lessonStage.innerHTML = `
+    <div class="lesson-roman-answer">
+      <p class="eyebrow">Schreibe die Aussprache mit lateinischen Buchstaben</p>
+      <p class="lesson-roman-prompt" lang="ne">${step.item.nepali}</p>
+      <label for="lessonRomanWriteInput">Lautschrift</label>
+      <input id="lessonRomanWriteInput" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="Lateinische Buchstaben">
+    </div>
+  `;
+  const input = $("#lessonRomanWriteInput");
+  state.lesson.typedAnswer = "";
+  els.lessonContinueButton.disabled = true;
+  input.addEventListener("input", () => {
+    state.lesson.typedAnswer = input.value;
+    els.lessonContinueButton.disabled = !input.value.trim();
+  });
+  input.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    if (!els.lessonContinueButton.disabled) checkLessonAnswer(step);
+  });
+}
+
+function normalizeRomanAnswer(value) {
+  return String(value)
+    .trim()
+    .toLocaleLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, " ");
 }
 
 function renderSentenceMeaningStep(step) {
@@ -2246,7 +2388,7 @@ function renderBuildSlots(correctWords) {
 async function continueLesson() {
   const step = state.lesson.steps[state.lesson.index];
   if (!step) {
-    startLesson();
+    showLessonSetup();
     return;
   }
   if (isTeachingStep(step)) {
@@ -2263,7 +2405,7 @@ async function continueLesson() {
       if (lessonRunStars(lessonRunSummary()) >= 2) await playLevelUpSound();
       return;
     }
-    startLesson();
+    showLessonSetup();
     return;
   }
   if (!state.lesson.checked) {
@@ -2279,12 +2421,16 @@ function checkLessonAnswer(step) {
   if (step.type === "sentenceBuild") {
     const answer = state.lesson.selected.map((button) => button.dataset.word.toLowerCase()).join(" ");
     correct = answer === tokenizeGerman(step.item.german).join(" ");
+  } else if (step.type === "wordRomanWrite") {
+    const answer = normalizeRomanAnswer(state.lesson.typedAnswer);
+    correct = step.item.roman.split("/").some((candidate) => normalizeRomanAnswer(candidate) === answer);
   } else if (isSelfCheckStep(step)) {
     correct = state.lesson.selected[0]?.dataset.selfCheck === "true";
   } else {
     correct = state.lesson.selected[0]?.dataset.correct === "true";
   }
   state.lesson.checked = true;
+  if (step.type === "wordRomanWrite") $("#lessonRomanWriteInput").disabled = true;
   stopActiveAudio();
   recordLessonResult(step, correct);
   if (correct) playCorrectSound();
@@ -2421,6 +2567,9 @@ function showLessonFeedback(status, title, text) {
 }
 
 function correctAnswerText(step) {
+  if (step.type === "wordRomanWrite") {
+    return `<span class="correct-answer-label">Lautschrift</span><span class="correct-answer-roman">${step.item.roman}</span>`;
+  }
   if (step.type === "sentenceListen") {
     return `<span class="correct-answer-label">Richtige Antwort</span><span class="correct-answer-text">${quotedGerman(step.item.german)}</span>`;
   }
@@ -2463,6 +2612,9 @@ function letterPronunciationHint(item) {
 }
 
 function markLessonAnswers(correct) {
+  if (state.lesson.steps[state.lesson.index]?.type === "wordRomanWrite") {
+    $("#lessonRomanWriteInput")?.classList.add(correct ? "correct" : "wrong");
+  }
   if (correct && state.lesson.selected[0]) state.lesson.selected[0].classList.add("correct");
   if (!correct) {
     state.lesson.selected.forEach((button) => button.classList.add("wrong"));
@@ -2876,6 +3028,7 @@ function bindEvents() {
   });
   els.recordButton.addEventListener("click", toggleRecording);
   els.lessonExitButton.addEventListener("click", confirmExitLesson);
+  els.lessonStartButton.addEventListener("click", startLessonFromSetup);
   els.lessonBackButton.addEventListener("click", goBackLesson);
   els.lessonSoundButton.addEventListener("click", toggleSound);
   els.lessonContinueButton.addEventListener("click", continueLesson);
