@@ -45,6 +45,22 @@ body {
   color: var(--ink);
 }
 
+body.page-scroll-locked {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+body.page-scroll-locked .app-shell {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
 button,
 select {
   font: inherit;
@@ -1304,11 +1320,43 @@ body[data-view="lesson"] .app-shell {
 
 body[data-view="alphabetTraining"] .topbar,
 body[data-view="alphabetTraining"] .tabs { display: none; }
+body[data-view="alphabet"],
 body[data-view="alphabetTraining"] {
+  position: fixed;
+  inset: 0;
+  width: 100%;
   height: 100vh;
   height: 100dvh;
   min-height: 0;
   overflow: hidden;
+}
+body[data-view="alphabet"] .app-shell {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: max(10px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+}
+body[data-view="alphabet"] main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+body[data-view="alphabet"] #alphabetView.active {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+body[data-view="alphabet"] .alphabet-mode-choices {
+  width: min(100%, 760px);
+  margin: auto;
 }
 body[data-view="alphabetTraining"] .app-shell {
   width: 100%;
@@ -1342,7 +1390,7 @@ body[data-view="alphabetTraining"] .training-settings {
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
   margin-top: clamp(12px, 3vh, 24px);
-  padding-bottom: max(8px, env(safe-area-inset-bottom));
+  padding-bottom: 8px;
 }
 body[data-view="alphabetTraining"] .training-session {
   flex: 1;

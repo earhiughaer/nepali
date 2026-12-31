@@ -70,7 +70,7 @@ const lessonLetters = [
   ...alphabet.filter((item) => item.type === "vowel")
 ];
 const phaseIntervals = content.phaseIntervals;
-const appVersion = "v76";
+const appVersion = "v79";
 const baseStoreKey = "nepali-pwa-progress-v13";
 const profileListKey = "nepali-pwa-profiles-v1";
 const activeProfileKey = "nepali-pwa-active-profile-v1";
@@ -959,6 +959,26 @@ function setView(view) {
     renderHomePhaseList();
   }
   renderSoundButton();
+  schedulePageScrollSync();
+}
+
+let pageScrollSyncFrame = 0;
+
+function schedulePageScrollSync() {
+  if (pageScrollSyncFrame) cancelAnimationFrame(pageScrollSyncFrame);
+  pageScrollSyncFrame = requestAnimationFrame(() => {
+    pageScrollSyncFrame = 0;
+    if (["alphabet", "alphabetTraining"].includes(document.body.dataset.view)) {
+      document.body.classList.remove("page-scroll-locked");
+      return;
+    }
+    const body = document.body;
+    const wasLocked = body.classList.contains("page-scroll-locked");
+    body.classList.remove("page-scroll-locked");
+    const fitsViewport = document.documentElement.scrollHeight <= window.innerHeight + 1;
+    body.classList.toggle("page-scroll-locked", fitsViewport);
+    if (wasLocked !== fitsViewport) window.scrollTo(0, 0);
+  });
 }
 
 function renderProgress() {
@@ -2952,6 +2972,11 @@ async function toggleRecording() {
 }
 
 function bindEvents() {
+  window.addEventListener("resize", schedulePageScrollSync);
+  window.visualViewport?.addEventListener("resize", schedulePageScrollSync);
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(schedulePageScrollSync).observe($("main"));
+  }
   els.trainingConsonants.addEventListener("change", () => {
     document.querySelectorAll("[data-training-consonant-group]").forEach((input) => {
       input.checked = els.trainingConsonants.checked;
@@ -3131,6 +3156,7 @@ function init() {
   renderWord();
   renderSentence();
   renderSoundButton();
+  schedulePageScrollSync();
   registerServiceWorker();
 }
 
