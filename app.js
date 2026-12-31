@@ -59,7 +59,7 @@ const lessonLetters = [
   ...alphabet.filter((item) => item.type === "vowel")
 ];
 const phaseIntervals = content.phaseIntervals;
-const appVersion = "v68";
+const appVersion = "v70";
 const baseStoreKey = "nepali-pwa-progress-v13";
 const profileListKey = "nepali-pwa-profiles-v1";
 const activeProfileKey = "nepali-pwa-active-profile-v1";
@@ -582,10 +582,11 @@ function loadTrainingSchedule() {
       sequence: Number.isInteger(saved?.sequence) ? saved.sequence : 0,
       itemCounts: saved?.itemCounts && typeof saved.itemCounts === "object" ? saved.itemCounts : {},
       combinations: saved?.combinations && typeof saved.combinations === "object" ? saved.combinations : {},
-      recentItemIds: Array.isArray(saved?.recentItemIds) ? saved.recentItemIds.slice(-3) : []
+      recentItemIds: Array.isArray(saved?.recentItemIds) ? saved.recentItemIds.slice(-3) : [],
+      recentAnswerModes: Array.isArray(saved?.recentAnswerModes) ? saved.recentAnswerModes.slice(-2) : []
     };
   } catch {
-    return { sequence: 0, itemCounts: {}, combinations: {}, recentItemIds: [] };
+    return { sequence: 0, itemCounts: {}, combinations: {}, recentItemIds: [], recentAnswerModes: [] };
   }
 }
 
@@ -612,6 +613,15 @@ function chooseTrainingQuestion(items, directions, answerModes) {
   const combinationCount = (option) => Number(schedule.combinations[option.key]?.count) || 0;
   const leastSeenCount = Math.min(...eligibleOptions.map(itemCount));
   let candidates = eligibleOptions.filter((option) => itemCount(option) === leastSeenCount);
+
+  // Verhindert lange Serien desselben Antwortformats, wenn beide Formate aktiv sind.
+  const recentModes = schedule.recentAnswerModes;
+  const otherMode = recentModes.length === 2 && recentModes[0] === recentModes[1]
+    ? (recentModes[0] === "choice" ? "write" : "choice")
+    : null;
+  if (otherMode && candidates.some((option) => option.answerMode === otherMode)) {
+    candidates = candidates.filter((option) => option.answerMode === otherMode);
+  }
 
   const leastUsedCombination = Math.min(...candidates.map(combinationCount));
   candidates = candidates.filter((option) => combinationCount(option) === leastUsedCombination);
@@ -655,6 +665,7 @@ function chooseTrainingQuestion(items, directions, answerModes) {
     lastSequence: schedule.sequence
   };
   schedule.recentItemIds = [...schedule.recentItemIds, selected.item.id].slice(-3);
+  schedule.recentAnswerModes = [...schedule.recentAnswerModes, selected.answerMode].slice(-2);
   saveTrainingSchedule(schedule);
   return selected;
 }

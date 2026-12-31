@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "Annapurna SIL Nepal";
+  src: url("fonts/AnnapurnaSILNepal-Regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
   --paper: #f7fafc;
@@ -669,7 +677,13 @@ body[data-view="lesson"] .app-shell {
 }
 
 .lesson-canvas-target.has-number-variants {
-  font-size: clamp(3rem, 14vw, 7rem);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0.12em;
+  white-space: nowrap;
+  font-size: clamp(5rem, 20vw, 9rem);
 }
 
 .lesson-score-meter {
@@ -751,7 +765,13 @@ body[data-view="lesson"] .app-shell {
 }
 
 .word-writing-answer.has-number-variants strong {
-  font-size: clamp(4rem, 15vw, 7rem);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0.12em;
+  white-space: nowrap;
+  font-size: clamp(5rem, 20vw, 9rem);
 }
 
 .recall-card {
@@ -1177,6 +1197,10 @@ body[data-view="lesson"] .app-shell {
 
 .training-choice:disabled { opacity: 0.65; }
 .training-glyph { font-feature-settings: "locl" 1; }
+.training-glyph[lang="ne"] {
+  font-family: "Annapurna SIL Nepal", "Noto Serif Devanagari", "Kohinoor Devanagari", serif;
+  font-feature-settings: "locl" 1;
+}
 .training-write { display: flex; gap: 8px; width: min(88vw, 360px); margin: 0 auto 14px; }
 .training-write input { min-width: 0; font-size: 1.35rem; }
 .training-draw { display: flex; flex-direction: column; align-items: center; width: 100%; }
@@ -1462,7 +1486,13 @@ canvas {
 }
 
 .canvas-target.has-number-variants {
-  font-size: clamp(3rem, 14vw, 7rem);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0.12em;
+  white-space: nowrap;
+  font-size: clamp(5rem, 20vw, 9rem);
 }
 
 .hidden {
