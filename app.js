@@ -59,7 +59,7 @@ const lessonLetters = [
   ...alphabet.filter((item) => item.type === "vowel")
 ];
 const phaseIntervals = content.phaseIntervals;
-const appVersion = "v67";
+const appVersion = "v68";
 const baseStoreKey = "nepali-pwa-progress-v13";
 const profileListKey = "nepali-pwa-profiles-v1";
 const activeProfileKey = "nepali-pwa-active-profile-v1";
@@ -564,6 +564,9 @@ function trainingGlyphStyles(item) {
 }
 
 function trainingCharacterMarkup(item, glyphStyle = "standard") {
+  if (glyphStyle === "both" && trainingGlyphStyles(item).length > 1) {
+    return `<span lang="hi" class="training-glyph">${item.char}</span> / <span lang="ne" class="training-glyph">${item.char}</span>`;
+  }
   const language = item.type !== "number" || glyphStyle === "nepali" ? "ne" : "hi";
   return `<span lang="${language}" class="training-glyph">${item.char}</span>`;
 }
@@ -596,13 +599,12 @@ function saveTrainingSchedule(schedule) {
 
 function chooseTrainingQuestion(items, directions, answerModes) {
   const schedule = loadTrainingSchedule();
-  const options = items.flatMap((item) => directions.flatMap((direction) => answerModes.flatMap((answerMode) => trainingGlyphStyles(item).map((glyphStyle) => ({
+  const options = items.flatMap((item) => directions.flatMap((direction) => answerModes.map((answerMode) => ({
     item,
     direction,
     answerMode,
-    glyphStyle,
-    key: `${item.id}|${direction}|${answerMode}|${glyphStyle}`
-  })))));
+    key: `${item.id}|${direction}|${answerMode}`
+  }))));
   // Halte Zeichen mindestens drei andere Fragen auseinander, wenn genug Auswahl da ist.
   const notRecent = options.filter((option) => !schedule.recentItemIds.includes(option.item.id));
   const eligibleOptions = notRecent.length ? notRecent : options;
@@ -639,6 +641,7 @@ function chooseTrainingQuestion(items, directions, answerModes) {
       break;
     }
   }
+  selected.glyphStyle = trainingGlyphStyles(selected.item).length > 1 && Math.random() < 0.5 ? "nepali" : "standard";
 
   schedule.sequence += 1;
   schedule.itemCounts[selected.item.id] = {
@@ -781,7 +784,8 @@ function clearTrainingCanvas() {
 
 function compareTrainingDrawing() {
   if (!state.trainingItem) return;
-  els.trainingTargetOverlay.innerHTML = trainingCharacterMarkup(state.trainingItem, state.trainingGlyphStyle);
+  els.trainingTargetOverlay.innerHTML = trainingCharacterMarkup(state.trainingItem, "both");
+  els.trainingTargetOverlay.classList.toggle("has-number-variants", trainingGlyphStyles(state.trainingItem).length > 1);
   els.trainingTargetOverlay.classList.remove("hidden");
   els.trainingSelfGrade.classList.remove("hidden");
   els.trainingGradeActions.classList.remove("hidden");
@@ -2002,16 +2006,20 @@ function renderLetterWriteStep(step) {
 
 function renderWordWriteStep(step) {
   const digit = nepaliNumberDigit(step.item);
+  const hasVariants = ["१", "५", "८"].some((variant) => digit.includes(variant));
+  const digitAnswer = hasVariants
+    ? `<span lang="hi" class="training-glyph">${digit}</span> / <span lang="ne" class="training-glyph">${digit}</span>`
+    : digit;
   els.lessonStage.innerHTML = `
     ${lessonHeadingMarkup(step)}
     <div class="lesson-writing lesson-writing-full">
       <p class="writing-prompt">Schreibe: <strong>${step.item.german}</strong></p>
       <div class="lesson-canvas-wrap">
         <canvas class="lesson-canvas" id="lessonWritingCanvas" width="520" height="360" aria-label="Zahl zeichnen"></canvas>
-        <div class="lesson-canvas-target hidden" id="lessonWritingTarget">${digit}</div>
+        <div class="lesson-canvas-target hidden${hasVariants ? " has-number-variants" : ""}" id="lessonWritingTarget">${digitAnswer}</div>
       </div>
-      <div class="recall-answer writing-answer word-writing-answer hidden" id="lessonLetterAnswer">
-        <strong>${digit}</strong>
+      <div class="recall-answer writing-answer word-writing-answer${hasVariants ? " has-number-variants" : ""} hidden" id="lessonLetterAnswer">
+        <strong>${digitAnswer}</strong>
       </div>
       <div class="lesson-writing-tools">
         <button class="primary-button" id="lessonCompareWritingButton">Vergleichen</button>

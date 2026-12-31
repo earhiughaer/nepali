@@ -668,6 +668,10 @@ body[data-view="lesson"] .app-shell {
   pointer-events: none;
 }
 
+.lesson-canvas-target.has-number-variants {
+  font-size: clamp(3rem, 14vw, 7rem);
+}
+
 .lesson-score-meter {
   width: min(100%, 520px);
   margin: 6px 0 4px;
@@ -744,6 +748,10 @@ body[data-view="lesson"] .app-shell {
 
 .word-writing-answer strong {
   font-size: clamp(9rem, 34vw, 17rem);
+}
+
+.word-writing-answer.has-number-variants strong {
+  font-size: clamp(4rem, 15vw, 7rem);
 }
 
 .recall-card {
@@ -1451,6 +1459,10 @@ canvas {
   font-family: Georgia, "Noto Serif Devanagari", "Kohinoor Devanagari", serif;
   font-size: min(58vw, 22rem);
   pointer-events: none;
+}
+
+.canvas-target.has-number-variants {
+  font-size: clamp(3rem, 14vw, 7rem);
 }
 
 .hidden {
