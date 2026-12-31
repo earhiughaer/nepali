@@ -28,17 +28,20 @@
 }
 
 html {
+  height: 100%;
   min-height: 100%;
   background: #ecfeff;
+  overscroll-behavior-y: none;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100svh;
+  overscroll-behavior-y: none;
   background:
     linear-gradient(180deg, #ecfeff 0, var(--paper) 280px),
     var(--paper);
-  background-attachment: fixed;
   color: var(--ink);
 }
 
@@ -54,6 +57,7 @@ button {
 .app-shell {
   width: min(1120px, 100%);
   min-height: 100vh;
+  min-height: 100svh;
   margin: 0 auto;
   padding: max(18px, env(safe-area-inset-top)) 18px max(28px, env(safe-area-inset-bottom));
 }
@@ -148,8 +152,7 @@ h2 {
   gap: 6px;
   margin: 18px -2px 22px;
   padding: 8px 2px;
-  background: rgba(247, 250, 252, 0.94);
-  backdrop-filter: blur(12px);
+  background: var(--paper);
 }
 
 .tabs::-webkit-scrollbar {
@@ -1174,8 +1177,8 @@ body[data-view="lesson"] .app-shell {
 }
 .training-session.training-drawing-active {
   justify-content: flex-start;
-  flex: 1 0 auto;
-  min-height: max-content;
+  flex: 1 1 0;
+  min-height: 0;
   padding-top: clamp(8px, 2vh, 18px);
   padding-bottom: 12px;
 }
@@ -1301,15 +1304,52 @@ body[data-view="lesson"] .app-shell {
 
 body[data-view="alphabetTraining"] .topbar,
 body[data-view="alphabetTraining"] .tabs { display: none; }
+body[data-view="alphabetTraining"] {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
 body[data-view="alphabetTraining"] .app-shell {
   width: 100%;
-  min-height: 100svh;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   padding: max(10px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+}
+body[data-view="alphabetTraining"] main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
 }
 body[data-view="alphabetTraining"] #alphabetTrainingView.active {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  min-height: calc(100svh - max(10px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
+  min-height: 0;
+  overflow: hidden;
+}
+body[data-view="alphabetTraining"] .training-settings {
+  flex: 1;
+  min-height: 0;
+  max-height: 100%;
+  align-content: start;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  margin-top: clamp(12px, 3vh, 24px);
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+}
+body[data-view="alphabetTraining"] .training-session {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
 }
 body[data-view="alphabetTraining"] #alphabetTrainingView > .section-heading { align-items: center; margin-bottom: 4px; }
 body[data-view="alphabetTraining"] #alphabetTrainingView > .section-heading { display: flex; }
@@ -1356,7 +1396,7 @@ body[data-view="alphabetTraining"] #alphabetTrainingView > .section-heading .eye
 .letter-card:active,
 .word-card:active,
 .sentence-card:active {
-  transform: scale(0.99);
+  transform: none;
 }
 
 .card-hint {
